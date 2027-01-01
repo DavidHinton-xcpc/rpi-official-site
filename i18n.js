@@ -36,6 +36,13 @@ export function t(key, variables = {}) {
   return Object.entries(variables).reduce((result, [name, replacement]) => result.replaceAll(`{${name}}`, String(replacement)), value);
 }
 
+export function hasUiKey(key) {
+  return Boolean(
+    (dictionary?.[locale]?.ui && Object.prototype.hasOwnProperty.call(dictionary[locale].ui, key)) ||
+    (dictionary?.[FALLBACK_LOCALE]?.ui && Object.prototype.hasOwnProperty.call(dictionary[FALLBACK_LOCALE].ui, key))
+  );
+}
+
 function mergeLocaleData(source, overrides) {
   if (!overrides) return source;
   const result = structuredClone(source);
@@ -134,33 +141,78 @@ function syncLocaleLinks() {
 
 let fullDictLoaded = false;
 
-export async function initI18n() {
-  if (!fullDictLoaded) {
-    const response = await fetch('./data/locales.json?v=new-docs-link');
-    if (response.ok) {
-      dictionary = await response.json();
-      fullDictLoaded = true;
-    }
+
+let fullDictPromise = null;
+let initBound = false;
+
+function loadFullDictionary() {
+  if (fullDictLoaded) return Promise.resolve();
+  if (!fullDictPromise) {
+    fullDictPromise = fetch('./data/locales.json?v=zed-eng-r9')
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (!data) return;
+        dictionary = data;
+        if (embeddedUi) {
+          for (const lang of ['zh', 'en']) {
+            dictionary[lang] = dictionary[lang] || { ui: {} };
+            dictionary[lang].ui = { ...(embeddedUi[lang] || {}), ...dictionary[lang].ui };
+          }
+        }
+        fullDictLoaded = true;
+        applyUi();
+        syncLocaleLinks();
+        listeners.forEach((listener) => listener(locale));
+      })
+      .catch(() => { /* Static HTML + embedded strings remain active */ });
   }
+  return fullDictPromise;
+}
+
+export function initI18n() {
+  // Apply synchronously from HTML + embedded strings — never block UI or images on locales.json.
   persistLocale(locale);
   applyUi();
   syncLocaleLinks();
-  if (!linkObserver) {
-    // Rendered docs, catalog cards and blog links arrive after initialization.
-    // Watch inserted nodes so these links carry the selected language too.
-    linkObserver = new MutationObserver(syncLocaleLinks);
-    linkObserver.observe(document.body, { childList: true, subtree: true });
-  }
-  document.querySelectorAll('[data-language-toggle]').forEach((button) => {
-    if (button.dataset.i18nBound) return;
-    button.dataset.i18nBound = 'true';
-    button.addEventListener('click', () => {
-      locale = locale === 'en' ? 'zh' : 'en';
-      persistLocale(locale);
-      applyUi();
-      syncLocaleLinks();
-      listeners.forEach((listener) => listener(locale));
+
+  if (!initBound) {
+    initBound = true;
+    if (!linkObserver) {
+      linkObserver = new MutationObserver(syncLocaleLinks);
+      linkObserver.observe(document.body, { childList: true, subtree: true });
+    }
+    document.querySelectorAll('[data-language-toggle]').forEach((button) => {
+      if (button.dataset.i18nBound) return;
+      button.dataset.i18nBound = 'true';
+      button.addEventListener('click', () => {
+        locale = locale === 'en' ? 'zh' : 'en';
+        persistLocale(locale);
+        applyUi();
+        syncLocaleLinks();
+        listeners.forEach((listener) => listener(locale));
+        if (!fullDictLoaded) {
+          loadFullDictionary().then(() => {
+            listeners.forEach((listener) => listener(locale));
+          });
+        }
+      });
     });
-  });
-  return locale;
+  }
+
+  if (!fullDictLoaded && locale === 'en') {
+    return loadFullDictionary().then(() => locale, () => locale);
+  }
+
+  // For default Chinese, fetch full dictionary only after window load & idle so
+  // fonts and screenshots get 100% of the network bandwidth first.
+  if (!fullDictLoaded) {
+    const schedule = () => {
+      const run = () => loadFullDictionary();
+      if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 4000 });
+      else window.setTimeout(run, 1200);
+    };
+    if (document.readyState === 'complete') window.setTimeout(schedule, 1200);
+    else window.addEventListener('load', () => window.setTimeout(schedule, 1200), { once: true });
+  }
+  return Promise.resolve(locale);
 }

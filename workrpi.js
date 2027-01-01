@@ -1,4 +1,4 @@
-import { initI18n, t } from './i18n.js?v=zed-eng-r6';
+import { hasUiKey, initI18n, onLocaleChange, t } from './i18n.js?v=zed-eng-r10';
 
 const preview = document.querySelector('[data-preview]');
 const links = document.querySelectorAll('[data-preview-link]');
@@ -68,12 +68,13 @@ function setupPairingDemo() {
       });
     });
     path.dataset.i18n = paths[index];
-    path.textContent = t(paths[index]);
+    if (hasUiKey(paths[index])) path.textContent = t(paths[index]);
     device.textContent = current === '4' ? '4G / 5G' : 'Android';
     steps.forEach((step, i) => step.setAttribute('aria-pressed', String(i === index)));
     const title = steps[index].querySelector('strong');
     caption.dataset.i18n = title.dataset.i18n;
     caption.textContent = title.textContent;
+    if (hasUiKey(caption.dataset.i18n)) caption.textContent = t(caption.dataset.i18n);
     demo.querySelector('[data-pair-count]').textContent = `0${index + 1} / 0${steps.length}`;
   }
 
@@ -83,7 +84,7 @@ function setupPairingDemo() {
     demo.classList.toggle('is-playing', playing);
     const label = play.querySelector('span');
     label.dataset.i18n = paused ? 'work.pairPlay' : 'work.pairPause';
-    label.textContent = t(label.dataset.i18n);
+    if (hasUiKey(label.dataset.i18n)) label.textContent = t(label.dataset.i18n);
     if (playing) {
       timer = window.setInterval(() => showStep(Number(demo.dataset.step) % steps.length), 4500);
     }

@@ -1,5 +1,5 @@
-import { getLocale, initI18n, localizeData, onLocaleChange, t } from './i18n.js?v=zed-eng-r6';
-import { pluginDetailUrl, pluginScreenshots, pluginSummary } from './plugin-media.js?v=zed-eng-r6';
+import { getLocale, initI18n, localizeData, onLocaleChange, t } from './i18n.js?v=zed-eng-r10';
+import { pluginDetailUrl, pluginScreenshots, pluginSummary } from './plugin-media.js?v=zed-eng-r10';
 
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
@@ -203,14 +203,14 @@ function packageTags(item) {
 function tagBadges(item) {
   const tags = packageTags(item);
   if (!tags.length) return '';
-  const badges = tags.map(({ key, label }) => `<span class="package-badge${key === 'testing' ? ' is-testing' : ''}">${esc(label)}</span>`).join('');
+  const badges = tags.map(({ key, label }) => `<span class="package-badge${key === 'testing' ? ' is-testing' : ''}" data-tag-key="${esc(key)}">${esc(label)}</span>`).join('');
   return `<div class="package-badges package-tags">${badges}</div>`;
 }
 
 function pluginCard(item, text) {
   const displayName = packageDisplayName(item, text);
   const details = esc(pluginDetailUrl(item));
-  return `<article class="package-card desktop-plugin-card">
+  return `<article class="package-card desktop-plugin-card package-card-plugin">
     <div class="desktop-plugin-card-body">
       <div class="package-card-top">
         <span class="package-type type-plugin">${esc(t('packages.type.plugin'))}</span>
@@ -237,11 +237,14 @@ function installCommand(command, name) {
 
 function skillInstall(item, github) {
   const zone = officialSkillZone(item);
-  const names = zone && state.skillIndex?.version === item.version && state.skillIndex.zones?.[zone];
+  const zoneNames = zone ? state.skillIndex?.zones?.[zone] : null;
+  const names = zone && state.skillIndex?.version === item.version ? zoneNames : null;
   const repoPath = github && new URL(github).pathname.split('/').slice(0, 3).join('/');
   const releaseLink = safeUrl(item.skillReleaseUrl) || (repoPath && `https://github.com${repoPath}/releases`);
   const selected = Array.isArray(names) && (state.selectedSkills.get(item.name) ?? names[0]);
-  if (!selected && !releaseLink) return '';
+  // Official skills can be installed directly by skill name even when the local zone index lags the release.
+  const fallbackSkill = !selected && zone ? (Array.isArray(zoneNames) && zoneNames[0]) || zone : '';
+  if (!selected && !fallbackSkill && !releaseLink) return '';
   return `<div class="skill-install">
     ${selected ? `<label class="select-field">
       <span>${esc(t('packages.selectSkill'))}</span>
@@ -249,7 +252,7 @@ function skillInstall(item, github) {
         ${names.map((name) => `<option${name === selected ? ' selected' : ''}>${esc(name)}</option>`).join('')}
       </select>
     </label>
-    ${installCommand(`rpi skills install ${selected}`, selected)}` : ''}
+    ${installCommand(`rpi skills install ${selected}`, selected)}` : fallbackSkill ? installCommand(`rpi skills install ${fallbackSkill}`, fallbackSkill) : ''}
     ${releaseLink ? `<a class="skill-release-link" href="${esc(releaseLink)}" target="_blank" rel="noreferrer">${esc(t('packages.viewSkillRelease'))} <span aria-hidden="true">↗</span></a>` : ''}
   </div>`;
 }
@@ -284,7 +287,7 @@ function packageCard(item) {
   if (item.onNpm) badges.push('<span class="package-badge is-npm">npm</span>');
   const downloadTitle = t('packages.downloadExplanation', { count: downloadCount(item) ?? '—' });
 
-  return `<article class="package-card">
+  return `<article class="package-card package-card-${esc(type)}">
     <div class="package-card-top">
       <span class="package-type type-${esc(type)}">${esc(t(`packages.type.${type}`))}</span>
       <span class="package-age">${esc(item.ageLabel ?? '')}</span>
@@ -312,7 +315,8 @@ function renderRecent() {
     .map((item) => {
       const url = safeUrl(item.repository);
       const repository = item.type === 'skill' ? skillRepository(item, url) : url;
-      const brand = item.type === 'plugin' ? `<a class="recent-package" href="${esc(pluginDetailUrl(item))}">` : repository ? `<a class="recent-package" href="${esc(repository)}" target="_blank" rel="noreferrer">` : '<div class="recent-package">';
+      const cardClass = `recent-package recent-type-${typeOf(item)}`;
+      const brand = item.type === 'plugin' ? `<a class="${cardClass}" href="${esc(pluginDetailUrl(item))}">` : repository ? `<a class="${cardClass}" href="${esc(repository)}" target="_blank" rel="noreferrer">` : `<div class="${cardClass}">`;
       const close = item.type === 'plugin' || repository ? '</a>' : '</div>';
       const text = localized(item);
       const displayName = packageDisplayName(item, text);
@@ -376,8 +380,17 @@ function renderCategories() {
 
   const holder = $('[data-category-chips]');
   holder.hidden = pluginsOnly ? categories.length <= 1 : !state.categories.length;
+  const toneMap = {
+    all: 'ink', runtime: 'purple', interface: 'blue', workflow: 'orange', 'code-intel': 'mint',
+    integration: 'amber', models: 'purple', observability: 'blue', safety: 'mint', web: 'orange', other: 'amber',
+    extension: 'orange', skill: 'mint', package: 'amber', plugin: 'blue',
+  };
+  const fallbackTones = ['orange', 'mint', 'blue', 'amber', 'purple'];
   holder.innerHTML = chips
-    .map((chip) => `<button type="button" class="chip ${state.category === chip.slug ? 'is-active' : ''}" data-category="${esc(chip.slug)}"${chip.description ? ` title="${esc(chip.description)}"` : ''}>${esc(chip.label)} <i>${chip.count}</i></button>`)
+    .map((chip, index) => {
+      const tone = toneMap[chip.slug] || fallbackTones[index % fallbackTones.length];
+      return `<button type="button" class="chip ${state.category === chip.slug ? 'is-active' : ''}" data-category="${esc(chip.slug)}" data-tone="${tone}"${chip.description ? ` title="${esc(chip.description)}"` : ''}>${esc(chip.label)} <i>${chip.count}</i></button>`;
+    })
     .join('');
   $$('[data-category]', holder).forEach((button) => button.addEventListener('click', () => {
     state.category = button.dataset.category;

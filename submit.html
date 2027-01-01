@@ -11,14 +11,12 @@
     <meta name="theme-color" content="#f4f4f1" />
     <meta name="robots" content="index, follow" />
     <title>收录到 rpi 目录 · 让 Agent 帮你提交</title>
-    <link rel="preload" href="./images/gears-sparse-tile.svg?v=zed-eng-r5" as="image" type="image/svg+xml" />
-    <link rel="preload" href="./fonts/plex-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="./fonts/plex-sans-sc-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./styles.css?v=zed-eng-r6" />
-    
+    <link rel="stylesheet" href="./styles.css?v=zed-eng-r13" />
+    <link rel="stylesheet" href="./submit.css?v=zed-eng-r10" />
+
     <script src="./submit.js" defer></script>
   </head>
-  <body class="packages-page">
+  <body class="submit-page packages-page">
     <div class="site-shell">
       <header class="topbar" data-sticky-header>
         <a class="brand" href="./index.html" aria-label="rpi home"><img class="brand-logo" src="./logo.png" alt="" width="30" height="30" /><span>rpi</span><span class="brand-sub">Rust Agent</span></a>
@@ -46,8 +44,18 @@
           <p>提供公开 GitHub 仓库地址。Agent 会查重、按资源类型补齐发布资料并验证安装。你确认最终预检后，Agent 提交审核。</p>
           <a class="button button-small" href="#agent-submission">让 Agent 提交 <span aria-hidden="true">↓</span></a>
           <div class="packages-install-grid">
-            <div><div class="command-label">Rust 扩展 · extension</div><a href="#extension-submission"><code>rpi-extension</code> 收录步骤 ↓</a></div>
-            <div><div class="command-label">Agent 集合包 · package</div><a href="#package-submission"><code>rpi-package</code> 收录步骤 ↓</a></div>
+            <div class="submit-jump-card">
+              <a href="#extension-submission">
+                <span class="submit-jump-text"><span class="command-label">Rust 扩展 · extension</span><strong><code>rpi-extension</code> 收录步骤</strong></span>
+                <span class="submit-jump-arrow" aria-hidden="true">↓</span>
+              </a>
+            </div>
+            <div class="submit-jump-card">
+              <a href="#package-submission">
+                <span class="submit-jump-text"><span class="command-label">Agent 集合包 · package</span><strong><code>rpi-package</code> 收录步骤</strong></span>
+                <span class="submit-jump-arrow" aria-hidden="true">↓</span>
+              </a>
+            </div>
           </div>
         </section>
 
@@ -87,9 +95,9 @@
           </div>
           <h3 class="submission-how">收录与安装原理</h3>
           <ol class="submission-steps">
-            <li><strong>发现仓库。</strong> 在公开 GitHub 仓库添加 <code>rpi-extension</code> topic。目录从默认分支根目录的 <code>rpi-extension.json</code> 读取包名、版本和简介。用 <code>description</code> 填中文简介，<code>descriptionEn</code> 填英文简介，两项均须非空。</li>
-            <li><strong>校验 Release。</strong> 发布与清单版本一致的 <code>&lt;name&gt;-v&lt;version&gt;</code>，上传各平台的动态库归档和作为 Release 资产的 <code>rpi-extension.json</code>。目录检查清单与资产是否匹配，安装器按平台选档并校验归档和动态库的 SHA-256。</li>
-            <li><strong>验证安装。</strong> 在干净环境里安装，并用兼容的 rpi 宿主加载动态库。只发布源码时，在收录清单写 <code>"build": "source"</code>，提供同名同版本的根目录 <code>cdylib</code> crate，并用 <code>rpi install --path .</code> 自检。</li>
+            <li><strong>发现仓库</strong><p>在公开 GitHub 仓库添加 <code>rpi-extension</code> topic。目录从默认分支根目录的 <code>rpi-extension.json</code> 读取包名、版本和简介。用 <code>description</code> 填中文简介，<code>descriptionEn</code> 填英文简介，两项均须非空。</p></li>
+            <li><strong>校验 Release</strong><p>发布与清单版本一致的 <code>&lt;name&gt;-v&lt;version&gt;</code>，上传各平台的动态库归档和作为 Release 资产的 <code>rpi-extension.json</code>。目录检查清单与资产是否匹配，安装器按平台选档并校验归档和动态库的 SHA-256。</p></li>
+            <li><strong>验证安装</strong><p>在干净环境里安装，并用兼容的 rpi 宿主加载动态库。只发布源码时，在收录清单写 <code>"build": "source"</code>，提供同名同版本的根目录 <code>cdylib</code> crate，并用 <code>rpi install --path .</code> 自检。</p></li>
           </ol>
           <div class="command-label">社区预编译扩展安装示例</div>
           <div class="command-box command-box-wrap"><span class="command-prompt" aria-hidden="true">$</span><code>rpi install NAME --github OWNER/REPO</code></div>
@@ -113,9 +121,9 @@
           </div>
           <h3 class="submission-how">收录与安装原理</h3>
           <ol class="submission-steps">
-            <li><strong>发现集合包。</strong> 为公开仓库添加 <code>rpi-package</code> topic。目录从公开稳定 Release 的 <code>&lt;name&gt;-v&lt;version&gt;</code> 标签识别包，再读取默认分支的 <code>packages/&lt;name&gt;/rpi-package.catalog.json</code>。单包仓库可放在根目录。<code>description</code> 填中文简介，<code>descriptionEn</code> 填英文简介，两项均须非空。</li>
-            <li><strong>读取运行配置。</strong> 在发布标签对应的包目录或仓库根目录提供 <code>rpi-package.json</code>。把它放在 ZIP 根目录，连同它引用的指令、命令模板和其他资源一起打包。</li>
-            <li><strong>校验并安装。</strong> 给 Release 上传 <code>release.json</code> 及其声明的通用 ZIP 或分平台 ZIP。目录检查标签和资产，安装器校验 ZIP 大小及 SHA-256，解包后校验运行时清单。</li>
+            <li><strong>发现集合包</strong><p>为公开仓库添加 <code>rpi-package</code> topic。目录从公开稳定 Release 的 <code>&lt;name&gt;-v&lt;version&gt;</code> 标签识别包，再读取默认分支的 <code>packages/&lt;name&gt;/rpi-package.catalog.json</code>。单包仓库可放在根目录。<code>description</code> 填中文简介，<code>descriptionEn</code> 填英文简介，两项均须非空。</p></li>
+            <li><strong>读取运行配置</strong><p>在发布标签对应的包目录或仓库根目录提供 <code>rpi-package.json</code>。把它放在 ZIP 根目录，连同它引用的指令、命令模板和其他资源一起打包。</p></li>
+            <li><strong>校验并安装</strong><p>给 Release 上传 <code>release.json</code> 及其声明的通用 ZIP 或分平台 ZIP。目录检查标签和资产，安装器校验 ZIP 大小及 SHA-256，解包后校验运行时清单。</p></li>
           </ol>
           <div class="command-label">社区集合包安装示例</div>
           <div class="command-box command-box-wrap"><span class="command-prompt" aria-hidden="true">$</span><code>rpi package install NAME --manifest https://github.com/OWNER/REPO/releases/download/NAME-vVERSION/release.json</code></div>
@@ -124,7 +132,7 @@
       </main>
 
       <footer class="footer">
-        <div class="footer-brand"><img class="brand-logo" src="./logo.png" alt="" width="26" height="26" /><span>rpi</span><span class="footer-tagline">Iron &amp; Brush · Rust Agent Runtime</span></div>
+        <div class="footer-brand"><img class="brand-logo" src="./logo.png" alt="" width="26" height="26" /><span>rpi</span><span class="footer-tagline">Rust Agent Runtime</span></div>
         <div class="footer-links">
           <a href="https://rpi-docs.bigfisharc.cn/" target="_blank" rel="noopener noreferrer" data-i18n="nav.documentation">文档</a>
           <a href="./packages.html" data-i18n="nav.packages">扩展</a>
@@ -136,8 +144,25 @@
       </footer>
       <div class="toast" role="status" aria-live="polite" data-toast></div>
     </div>
-    <script type="module">import { initI18n } from "./i18n.js?v=zed-eng-r6"; initI18n();</script>
+    <script type="module">import { initI18n } from "./i18n.js?v=zed-eng-r10"; initI18n();</script>
   
-    <script defer src="./site-nav.js?v=zed-eng-r6"></script>
+    <script defer src="./site-nav.js?v=zed-eng-r10"></script>
+    <!-- lazy-analytics -->
+<script>
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          for (const [src, extra] of [
+            ['https://stat.laofu.online/script.js', { performance: 'true' }],
+            ['https://stat.laofu.online/recorder.js', {}],
+          ]) {
+            const s = document.createElement('script');
+            s.src = src; s.async = true; s.defer = false;
+            s.dataset.websiteId = 'ed386bec-9be6-486a-b184-d72a437dd346';
+            for (const [k, v] of Object.entries(extra)) s.setAttribute('data-' + k, v);
+            document.body.appendChild(s);
+          }
+        }, 1200);
+      });
+    </script>
   </body>
 </html>
