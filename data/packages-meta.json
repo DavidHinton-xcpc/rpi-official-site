@@ -1,0 +1,110 @@
+{
+  "categories": [
+    {
+      "count": 18,
+      "descriptionEn": "Agent loop, tools, sessions and the plugin ABI — the foundation other packages build on.",
+      "descriptionZh": "Agent 循环、工具、会话、插件 ABI 等底座能力，供上层直接嵌入或扩展。",
+      "nameEn": "Runtime & SDK",
+      "nameZh": "核心运行时与 SDK",
+      "slug": "runtime"
+    },
+    {
+      "count": 9,
+      "descriptionEn": "CLI, TUI and editor/IM surfaces — how humans talk to the agent.",
+      "descriptionZh": "CLI、TUI、Web 与编辑器/IM 侧的交互界面，决定人和 Agent 怎么打交道。",
+      "nameEn": "Terminal & UI",
+      "nameZh": "终端与界面",
+      "slug": "interface"
+    },
+    {
+      "count": 15,
+      "descriptionEn": "Plans, goals, todos, subagents and orchestration that turn a chat into tracked steps.",
+      "descriptionZh": "计划、目标、待办、子代理与编排，把一次对话拆成可跟踪的步骤。",
+      "nameEn": "Workflow & Planning",
+      "nameZh": "工作流与规划",
+      "slug": "workflow"
+    },
+    {
+      "count": 5,
+      "descriptionEn": "Indexing, search and static checks so the agent reads the repo instead of guessing.",
+      "descriptionZh": "索引、检索与静态检查，让 Agent 看懂仓库而不是靠猜。",
+      "nameEn": "Code Intelligence",
+      "nameZh": "代码理解与诊断",
+      "slug": "code-intel"
+    },
+    {
+      "count": 7,
+      "descriptionEn": "MCP, ACP, HTTP and messaging gateways that connect the agent to the outside.",
+      "descriptionZh": "MCP、ACP、HTTP、消息网关等对外协议接入。",
+      "nameEn": "Integration & Protocols",
+      "nameZh": "集成与协议",
+      "slug": "integration"
+    },
+    {
+      "count": 1,
+      "descriptionEn": "Model catalogs, credentials and vendor adapters — which model the agent runs on.",
+      "descriptionZh": "模型目录、凭据与供应商适配，决定 Agent 用哪个模型跑。",
+      "nameEn": "Models & Providers",
+      "nameZh": "模型与 Provider",
+      "slug": "models"
+    },
+    {
+      "count": 3,
+      "descriptionEn": "Run stats, trace export and cost accounting — how long and how much each run took.",
+      "descriptionZh": "运行统计、追踪导出与费用核算，回答“这次跑了多久、花了多少”。",
+      "nameEn": "Observability & Cost",
+      "nameZh": "可观测与成本",
+      "slug": "observability"
+    },
+    {
+      "count": 2,
+      "descriptionEn": "Tool-call permissions, dangerous-command gates and sandbox policy.",
+      "descriptionZh": "工具调用许可、危险操作拦截与沙箱边界的策略层。",
+      "nameEn": "Safety & Permissions",
+      "nameZh": "权限与安全",
+      "slug": "safety"
+    },
+    {
+      "count": 3,
+      "descriptionEn": "Web search, fetching and document parsing that bring outside information into context.",
+      "descriptionZh": "网页搜索、内容抓取与文档解析，把外部信息带进上下文。",
+      "nameEn": "Search & Fetch",
+      "nameZh": "检索与抓取",
+      "slug": "web"
+    },
+    {
+      "count": 1,
+      "descriptionEn": "Packages that do not fit the categories above yet.",
+      "descriptionZh": "暂时无法归入以上分类的包。",
+      "nameEn": "Other",
+      "nameZh": "其他",
+      "slug": "other"
+    }
+  ],
+  "counts": {
+    "candidate": 14,
+    "hidden": 18,
+    "published": 64
+  },
+  "discovery": {
+    "at": "2027-01-01T01:46:14.326658Z",
+    "value": {
+      "at": "2027-01-01T01:46:14.310274804+00:00",
+      "created": 0,
+      "errors": [],
+      "scanned": 83,
+      "skipped": 3,
+      "topics": [
+        "rpi-extension",
+        "rpi-package",
+        "rpi-skills",
+        "rpi-plugins"
+      ],
+      "updated": 80
+    }
+  },
+  "schemaVersion": 1,
+  "exportedAt": "2027-01-01T20:30:00Z",
+  "total": 64,
+  "source": "https://rpi.bigfisharc.cn/api/packages"
+}

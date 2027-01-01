@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="rpi 软件包目录，查找和安装已发布的 Rust 扩展与 Agent 集合包。" />
+
+    <link rel="canonical" href="https://rpi.bigfisharc.cn/packages.html" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./favicon-192.png" />
+    <meta name="theme-color" content="#f4f4f1" />
+    <meta name="robots" content="index, follow" />
+
+    <meta property="og:type" content="CollectionPage" />
+    <meta property="og:site_name" content="rpi" />
+    <meta property="og:url" content="https://rpi.bigfisharc.cn/packages.html" />
+    <meta property="og:title" content="Packages · rpi" />
+    <meta property="og:description" content="rpi 软件包目录，查找和安装已发布的 Rust 扩展与 Agent 集合包。" />
+    <meta property="og:image" content="https://rpi.bigfisharc.cn/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="rpi interactive terminal session" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale:alternate" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Packages · rpi" />
+    <meta name="twitter:description" content="rpi 软件包目录，查找和安装已发布的 Rust 扩展与 Agent 集合包。" />
+    <meta name="twitter:image" content="https://rpi.bigfisharc.cn/og-image.png" />
+    <title>扩展与技能目录 · rpi</title>
+    <link rel="stylesheet" href="./styles.css?v=iron-brush-1" />
+    
+    <script defer src="https://stat.laofu.online/script.js" data-website-id="ed386bec-9be6-486a-b184-d72a437dd346" data-performance="true"></script>
+    <script defer src="https://stat.laofu.online/recorder.js" data-website-id="ed386bec-9be6-486a-b184-d72a437dd346"></script>
+  </head>
+  <body class="packages-page">
+    <div class="site-shell">
+      <header class="topbar" data-sticky-header>
+        <a class="brand" href="./index.html" aria-label="rpi home"><img class="brand-logo" src="./logo.png" alt="" width="30" height="30" /><span>rpi</span><span class="brand-sub">Rust Agent</span></a>
+        <nav class="desktop-nav" aria-label="主导航">
+          <a href="./index.html" data-i18n="nav.home">首页</a>
+          <a href="./workrpi.html">WorkrPi<span class="nav-beta" data-i18n="work.beta">内测中</span></a>
+          <a href="https://rpi-docs.bigfisharc.cn/" target="_blank" rel="noopener noreferrer" data-i18n="nav.documentation">文档</a>
+          <a class="is-current" aria-current="page" href="./packages.html" data-i18n="nav.packages">扩展</a>
+          <a href="./submit.html" data-i18n="nav.submit">收录</a>
+          <a href="./compare.html" data-i18n="nav.compare">对比</a>
+          <a href="https://rpi-docs.bigfisharc.cn/blog/index.html" target="_blank" rel="noreferrer" data-i18n="nav.blog">博客</a>
+        </nav>
+        <div class="topbar-actions">
+          <button class="language-switcher" type="button" data-language-toggle aria-label="切换语言">EN</button>
+          <a class="button button-small button-star" href="https://github.com/bigfish1913/pi-rust" target="_blank" rel="noreferrer"><svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9Z"/></svg><span data-i18n="action.star">Star 支持</span></a>
+          <a class="button button-small desktop-only" href="./index.html#get-started"><span data-i18n="nav.start">开始使用</span><span aria-hidden="true">→</span></a>
+          <button class="menu-toggle" type="button" aria-label="打开导航" aria-expanded="false" data-menu-toggle><span></span><span></span></button>
+        </div>
+      </header>
+
+      <main>
+        <section class="packages-hero page-section">
+          <div class="eyebrow eyebrow-dark" data-i18n="packages.eyebrow">RPI / 扩展目录</div>
+          <h1 data-i18n-html="packages.heroTitle">把 Agent 的能力，<br /><em>装进你的工作流。</em></h1>
+          <p data-i18n="packages.heroBody">为现有工作流安装扩展，也可以安装包含技能、工具和指令的 Agent 集合包。</p>
+          <div class="packages-install-grid">
+            <div><div class="command-label" data-i18n="packages.extension">扩展包</div><div class="packages-install"><span class="command-prompt">$</span><code>rpi install rpi-ask-user</code><button type="button" data-copy-command data-i18n-attr="aria-label|action.copy">⧉</button></div></div>
+            <div><div class="command-label" data-i18n="packages.type.package">集合包</div><div class="packages-install"><span class="command-prompt">$</span><code>rpi package install &lt;name&gt;</code></div></div>
+          </div>
+          <p class="packages-install-note" data-i18n="packages.installNote">集合包安装命令适用于 rpi 0.33.0 或更新版本。</p>
+          <p class="packages-install-note" data-catalog-updated></p>
+        </section>
+
+        <section class="package-catalog page-section">
+          <h1 class="plugin-catalog-title" data-plugin-catalog-title data-i18n="plugin.catalogTitle" hidden>桌面插件</h1>
+          <div class="catalog-heading"><div><div class="eyebrow eyebrow-dark"><span data-i18n="packages.discover">DISCOVER /</span> <span data-package-count>0</span> <span data-i18n="packages.catalogLabel">软件包</span></div><h2 data-i18n="packages.catalogTitle">最近更新的扩展与集合包。</h2></div><p data-i18n="packages.catalogBody">下载量合计 crates.io 累计下载和 GitHub 稳定 Release 安装归档下载。</p></div>
+          <div class="recent-packages" data-recent-packages></div>
+          <div class="catalog-toolbar"><label class="search-field"><span aria-hidden="true">⌕</span><input type="search" data-i18n-attr="placeholder|packages.search" aria-label="搜索软件包" data-package-search /></label><button type="button" class="button button-small toolbar-button" data-jump-search><span data-i18n="packages.queryBtn">查询</span></button><a class="button button-small button-ghost toolbar-button" href="./submit.html"><span data-i18n="packages.submitBtn">我要收录</span><span aria-hidden="true">↗</span></a><label class="select-field"><span data-i18n="packages.type">类型</span><select aria-label="按类型筛选" data-i18n-attr="aria-label|packages.type" data-package-type><option value="all" selected data-i18n="packages.allTypes">全部类型</option><option value="extension" data-i18n="packages.type.extension">扩展</option><option value="skill" data-i18n="packages.type.skill">技能包</option><option value="package" data-i18n="packages.type.package">集合包</option></select></label><label class="select-field"><span data-i18n="packages.category">分类</span><select aria-label="按分类筛选" data-i18n-attr="aria-label|packages.category" data-package-category><option value="all" selected data-i18n="packages.categoryAll">全部分类</option></select></label><label class="select-field"><span data-i18n="packages.sort">排序</span><select aria-label="包排序" data-i18n-attr="aria-label|packages.sort" data-package-sort><option value="downloads" data-i18n="packages.downloads">下载量</option><option value="recent" selected data-i18n="packages.recent">最近更新</option><option value="name" data-i18n="packages.name">名称 A-Z</option></select></label></div>
+          <div class="category-chips" data-category-chips hidden></div>
+          <div class="catalog-tag-filters" data-tag-filters hidden>
+            <span id="catalog-tag-label" data-i18n="packages.tags">标签</span>
+            <div class="category-chips" role="group" aria-labelledby="catalog-tag-label" data-tag-chips></div>
+            <label hidden><input type="checkbox" data-dedicated-only /> <span data-i18n="packages.dedicatedOnly">只看专属界面</span></label>
+            <small data-interface-note data-i18n="packages.interfaceNote" hidden>WorkrPi 是桌面和手机共用的客户端分类。每个扩展的支持端组合按实际能力单独标注，通用扩展默认包含在筛选结果中。多选时须同时满足所选条件。</small>
+          </div>
+          <div class="catalog-meta"><span data-results-count>0 个结果</span><button type="button" class="reset-button" data-reset data-i18n="packages.reset">重置筛选 ↺</button></div>
+          <div class="package-list" data-package-list></div>
+          <nav class="pagination" data-pagination hidden aria-label="分页"></nav>
+          <div class="empty-state" data-empty-state hidden data-i18n="packages.empty">当前还没有发布软件包，后续接入 registry 后会显示在这里。</div>
+        </section>
+      </main>
+      <footer class="footer">
+        <div class="footer-brand"><img class="brand-logo" src="./logo.png" alt="" width="26" height="26" /><span>rpi</span><span class="footer-tagline">Iron &amp; Brush · Rust Agent Runtime</span></div>
+        <div class="footer-links">
+          <a href="https://rpi-docs.bigfisharc.cn/" target="_blank" rel="noopener noreferrer" data-i18n="nav.documentation">文档</a>
+          <a href="./packages.html" data-i18n="nav.packages">扩展</a>
+          <a href="./workrpi.html">WorkrPi</a>
+          <a href="./support.html" data-i18n="support.author">赞助作者</a>
+          <a href="https://github.com/bigfish1913/pi-rust" target="_blank" rel="noreferrer">GitHub ↗</a>
+          <a href="https://github.com/bigfish1913/pi-rust/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a>
+        </div>
+      </footer>
+      <div class="toast" role="status" aria-live="polite" data-toast></div>
+    </div>
+    <script src="./packages.js?v=duplicate-names" type="module"></script>
+  
+    <script defer src="./site-nav.js?v=iron-brush-1"></script>
+  </body>
+</html>

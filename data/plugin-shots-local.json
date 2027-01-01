@@ -1,0 +1,93 @@
+{
+  "job-scheduler@0.2.9": [
+    {
+      "url": "./images/plugins/job-scheduler/shot-01.webp",
+      "thumbnail": "./images/plugins/job-scheduler/shot-01.webp",
+      "alt": "项目定时任务列表显示每天的运行时间和暂停状态"
+    },
+    {
+      "url": "./images/plugins/job-scheduler/shot-02.webp",
+      "thumbnail": "./images/plugins/job-scheduler/shot-02.webp",
+      "alt": "在定时任务面板中填写任务名称、运行时间和任务指令"
+    },
+    {
+      "url": "./images/plugins/job-scheduler/shot-03.webp",
+      "thumbnail": "./images/plugins/job-scheduler/shot-03.webp",
+      "alt": "桌面定时任务面板显示真实试跑结果和标准输出"
+    },
+    {
+      "url": "./images/plugins/job-scheduler/shot-04.webp",
+      "thumbnail": "./images/plugins/job-scheduler/shot-04.webp",
+      "alt": "计划已暂停时可停止本轮，或确认停止并删除任务"
+    },
+    {
+      "url": "./images/plugins/job-scheduler/shot-05.webp",
+      "thumbnail": "./images/plugins/job-scheduler/shot-05.webp",
+      "alt": "The WorkrPi scheduler lists active and paused jobs from the clock rail entry"
+    },
+    {
+      "url": "./images/plugins/job-scheduler/shot-06.webp",
+      "thumbnail": "./images/plugins/job-scheduler/shot-06.webp",
+      "alt": "The desktop scheduler form is filled with a daily job"
+    },
+    {
+      "url": "./images/plugins/job-scheduler/shot-07.webp",
+      "thumbnail": "./images/plugins/job-scheduler/shot-07.webp",
+      "alt": "A successful desktop scheduler run shows exit code zero and Git status output"
+    },
+    {
+      "url": "./images/plugins/job-scheduler/shot-08.webp",
+      "thumbnail": "./images/plugins/job-scheduler/shot-08.webp",
+      "alt": "The paused schedule still has an active run. Confirm stopping and deleting the job or cancel."
+    }
+  ],
+  "session-trace@0.2.2": [
+    {
+      "url": "./images/plugins/session-trace/shot-01.webp",
+      "thumbnail": "./images/plugins/session-trace/shot-01.webp",
+      "alt": "Langfuse 调用树和耗时瀑布图展示一次模型请求和嵌套的子 Agent 调用"
+    },
+    {
+      "url": "./images/plugins/session-trace/shot-02.webp",
+      "thumbnail": "./images/plugins/session-trace/shot-02.webp",
+      "alt": "选中成功的工具节点，查看调用参数和返回结果"
+    },
+    {
+      "url": "./images/plugins/session-trace/shot-03.webp",
+      "thumbnail": "./images/plugins/session-trace/shot-03.webp",
+      "alt": "Langfuse 面板显示失败工具的状态、输入和错误输出"
+    }
+  ],
+  "token-usage@2.1.3": [
+    {
+      "url": "./images/plugins/token-usage/shot-01.webp",
+      "thumbnail": "./images/plugins/token-usage/shot-01.webp",
+      "alt": "Token 用量面板显示近七天的每日趋势、构成、缓存命中率和费用"
+    },
+    {
+      "url": "./images/plugins/token-usage/shot-02.webp",
+      "thumbnail": "./images/plugins/token-usage/shot-02.webp",
+      "alt": "展开 demo-analytics-01，查看单条会话的输入、输出、缓存、请求和费用"
+    },
+    {
+      "url": "./images/plugins/token-usage/shot-03.webp",
+      "thumbnail": "./images/plugins/token-usage/shot-03.webp",
+      "alt": "选择 demo / Cedar 和「5h」后，汇总、模型和会话列表显示匹配记录"
+    },
+    {
+      "url": "./images/plugins/token-usage/shot-04.webp",
+      "thumbnail": "./images/plugins/token-usage/shot-04.webp",
+      "alt": "Seven days of token trends, token mix, cache hits, and cost in the WorkrPi dashboard"
+    },
+    {
+      "url": "./images/plugins/token-usage/shot-05.webp",
+      "thumbnail": "./images/plugins/token-usage/shot-05.webp",
+      "alt": "Token, cache, request, and cost breakdown for demo-analytics-01"
+    },
+    {
+      "url": "./images/plugins/token-usage/shot-06.webp",
+      "thumbnail": "./images/plugins/token-usage/shot-06.webp",
+      "alt": "The dashboard filters usage to demo / Cedar over the last 5 hours"
+    }
+  ]
+}

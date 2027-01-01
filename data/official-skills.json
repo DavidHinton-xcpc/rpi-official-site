@@ -1,0 +1,67 @@
+{
+  "version": "0.1.4",
+  "zones": {
+    "blogs": [
+      "ai-seo",
+      "analytics",
+      "archify",
+      "blog-charts",
+      "blog-qa",
+      "community-marketing",
+      "competitor-profiling",
+      "competitors",
+      "content-strategy",
+      "copy-editing",
+      "copywriting",
+      "customer-research",
+      "diagram-design",
+      "drawio-skill",
+      "image",
+      "mermaid",
+      "public-relations",
+      "schema",
+      "seo-audit",
+      "site-architecture",
+      "social",
+      "video",
+      "visualize",
+      "write-router"
+    ],
+    "rpi": [
+      "plugin-review-checklist",
+      "resource-authoring",
+      "rpi-architecture-boundaries",
+      "rpi-extension-authoring",
+      "rpi-extension-packaging",
+      "rpi-package-packaging",
+      "rpi-release",
+      "rpi-resource-management",
+      "rpi-session-resources",
+      "rpi-usage",
+      "work-basics",
+      "workrpi"
+    ],
+    "rust": [
+      "m01-ownership",
+      "m02-resource",
+      "m03-mutability",
+      "m04-zero-cost",
+      "m05-type-driven",
+      "m06-error-handling",
+      "m07-concurrency",
+      "m09-domain",
+      "m10-performance",
+      "m11-ecosystem",
+      "m12-lifecycle",
+      "m13-domain-error",
+      "m14-mental-model",
+      "m15-anti-pattern",
+      "rust-borrow-triage",
+      "rust-deps-visualizer",
+      "rust-error-handling"
+    ],
+    "writing": [
+      "technical-writing"
+    ]
+  }
+}

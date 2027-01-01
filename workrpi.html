@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN" data-i18n-ready="true">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="work.title">WorkrPi 桌面与移动工作台 · 下载内测体验版</title>
+    <meta name="description" content="WorkrPi 让电脑、手机和平板连接同一个编程工作台。切换 Agent，审阅 Git 改动，通过局域网或 Android 漫游跟进任务。下载内测体验版。" />
+    <link rel="canonical" href="https://rpi.bigfisharc.cn/workrpi.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="WorkrPi 桌面与移动工作台 · 内测中" />
+    <meta property="og:description" content="用电脑开发，在手机和平板上继续同一场对话。支持多种 Agent、局域网互联和 Android 漫游。" />
+    <meta property="og:url" content="https://rpi.bigfisharc.cn/workrpi.html" />
+    <meta property="og:image" content="https://rpi.bigfisharc.cn/images/workrpi/workbench-dark.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="./images/workrpi/icon.png" />
+    <link rel="stylesheet" href="./styles.css?v=iron-brush-1" />
+    
+  </head>
+  <body class="work-page">
+    <div class="site-shell">
+      <header class="topbar" data-sticky-header>
+        <a class="brand" href="./index.html" aria-label="rpi home"><img class="brand-logo" src="./logo.png" alt="" width="30" height="30" /><span>rpi</span><span class="brand-sub">Rust Agent</span></a>
+        <nav class="desktop-nav" aria-label="主导航">
+          <a href="./index.html" data-i18n="nav.home">首页</a>
+          <a class="is-current" aria-current="page" href="./workrpi.html">WorkrPi<span class="nav-beta" data-i18n="work.beta">内测中</span></a>
+          <a href="https://rpi-docs.bigfisharc.cn/" target="_blank" rel="noopener noreferrer" data-i18n="nav.documentation">文档</a>
+          <a href="./packages.html" data-i18n="nav.packages">扩展</a>
+          <a href="./submit.html" data-i18n="nav.submit">收录</a>
+          <a href="./compare.html" data-i18n="nav.compare">对比</a>
+          <a href="https://rpi-docs.bigfisharc.cn/blog/index.html" target="_blank" rel="noreferrer" data-i18n="nav.blog">博客</a>
+        </nav>
+        <div class="topbar-actions">
+          <button class="language-switcher" type="button" data-language-toggle aria-label="切换语言">EN</button>
+          <a class="button button-small button-star" href="https://github.com/bigfish1913/pi-rust" target="_blank" rel="noreferrer"><svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9Z"/></svg><span data-i18n="action.star">Star 支持</span></a>
+          <a class="button button-small desktop-only" href="./index.html#get-started"><span data-i18n="nav.start">开始使用</span><span aria-hidden="true">→</span></a>
+          <button class="menu-toggle" type="button" aria-label="打开导航" aria-expanded="false" data-menu-toggle><span></span><span></span></button>
+        </div>
+      </header>
+      <main>
+        <nav class="work-nav page-section" aria-label="WorkrPi">
+          <a href="#mobile" data-i18n="work.navMobile">手机与平板</a>
+          <a href="#connect" data-i18n="work.navConnect">跨设备连接</a>
+          <a href="./packages.html?type=plugin" data-i18n="work.plugins">桌面插件</a>
+          <a href="https://github.com/pi-rust/rpi-work" target="_blank" rel="noreferrer">GitHub ↗</a>
+        </nav>
+        <section class="work-hero page-section" id="overview">
+          <div class="work-copy">
+            <div class="work-status"><span class="status-dot"></span><span data-i18n="work.beta">内测中</span><span data-i18n="work.latest">最新版</span></div>
+            <h1>WorkrPi</h1>
+            <p class="work-headline" data-i18n="work.headline">在电脑、手机和平板上与 Agent 协作</p>
+            <p class="work-lede" data-i18n="work.intro">在电脑上选好 Agent，打开项目开始对话。离开桌面后，用手机跟进任务，或在平板上对照文件审阅改动。</p>
+            <div class="work-actions">
+              <a class="button" href="https://github.com/pi-rust/rpi-work/releases/latest" target="_blank" rel="noreferrer"><span data-i18n="work.download">下载体验版</span><span aria-hidden="true">↗</span></a>
+              <a class="work-text-link" href="https://github.com/pi-rust/rpi-work/blob/main/docs/guides/desktop-user-guide.md" target="_blank" rel="noreferrer"><span data-i18n="work.guide">使用指南</span> ↗</a>
+            </div>
+            <p class="work-platforms">macOS &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Linux &nbsp; / &nbsp; Android</p>
+          </div>
+          <figure class="work-preview">
+            <a href="./images/workrpi/workbench-dark.webp" data-preview-link data-image-preview target="_blank" rel="noreferrer" aria-label="查看界面大图" data-i18n-attr="aria-label|work.zoom">
+              <img src="./images/workrpi/workbench-dark.webp" alt="WorkrPi 界面预览，左侧是项目和会话，中间是对话，右侧是 Git 差异" data-i18n-attr="alt|work.alt" data-preview width="1440" height="900" fetchpriority="high" />
+            </a>
+            <figcaption>
+              <a data-preview-link data-image-preview href="./images/workrpi/workbench-dark.webp" target="_blank" rel="noreferrer" data-i18n="work.preview">界面预览</a>
+              <div class="work-switch" role="group" data-i18n-attr="aria-label|work.theme" hidden>
+                <button type="button" data-theme="light" aria-pressed="false" data-i18n="work.light">浅色</button>
+                <button type="button" data-theme="dark" aria-pressed="true" data-i18n="work.dark">深色</button>
+              </div>
+            </figcaption>
+          </figure>
+        </section>
+        <section class="work-features page-section" data-i18n-attr="aria-label|work.features">
+          <article><span>01</span><h2 data-i18n="work.context">接着上次的对话</h2><p data-i18n="work.contextBody">按项目整理会话，切换时保留草稿和附件。用 @ 引用项目文件，或直接粘贴截图。</p></article>
+          <article><span>02</span><h2 data-i18n="work.review">逐行审阅改动</h2><p data-i18n="work.reviewBody">对照 Git 差异检查代码，把批注随下一条消息发给 Agent。在本机项目里，可以逐个文件暂存并提交。</p></article>
+          <article id="agents"><span>03</span>
+            <h2 data-i18n="work.agentTitle">切换编程 Agent</h2>
+            <p data-i18n="work.agentBody">在桌面端为新对话选择当前节点可用的 RPI、Claude、Codex、OpenCode 或 Pi。已有对话继续使用原来的 Agent。</p>
+            <a class="work-text-link" href="https://github.com/pi-rust/rpi-work/blob/main/docs/guides/acp-backends.md" target="_blank" rel="noreferrer"><span data-i18n="work.agentGuide">配置 Agent</span> ↗</a>
+          </article>
+        </section>
+        <section class="work-mobile page-section" id="mobile" aria-labelledby="mobile-title">
+          <div class="work-mobile-copy">
+            <h2 id="mobile-title" data-i18n="work.mobileTitle">离开电脑，继续同一场对话</h2>
+            <h3 data-i18n="work.phoneTitle">手机上跟进任务</h3>
+            <p data-i18n="work.phoneBody">打开电脑上的项目和会话，查看实时回复、展开工具记录，或补发一张截图。支持审批的会话还可以直接在手机上确认。</p>
+            <h3 data-i18n="work.padTitle">平板模式，并排看代码和对话</h3>
+            <p data-i18n="work.padBody">窗口变宽时，项目侧栏和会话并排显示。用标签切换对话，拖动分隔线调整宽度。空间足够时，还能在右侧打开文件和 Git 变更，直接引用某一行。</p>
+            <a class="work-text-link" href="https://github.com/pi-rust/rpi-work/blob/main/apps/work-mobile/README.md" target="_blank" rel="noreferrer"><span data-i18n="work.mobileGuide">移动端使用指南</span> ↗</a>
+          </div>
+          <figure class="work-devices">
+            <div>
+              <a class="work-tablet" data-image-preview href="./images/workrpi/tablet.webp" target="_blank" rel="noreferrer"><img src="./images/workrpi/tablet.webp" alt="平板模式示例" data-i18n-attr="alt|work.padAlt" width="1791" height="1251" loading="lazy" /></a>
+              <a class="work-phone" data-image-preview href="./images/workrpi/phone.webp" target="_blank" rel="noreferrer"><img src="./images/workrpi/phone.webp" alt="手机界面示例" data-i18n-attr="alt|work.phoneAlt" width="720" height="1560" loading="lazy" /></a>
+            </div>
+            <figcaption data-i18n="work.previewHint">点击手机或平板查看大图</figcaption>
+          </figure>
+        </section>
+        <section class="work-connect page-section" id="connect" aria-labelledby="connect-title">
+          <div class="pair-intro">
+            <h2 id="connect-title" data-i18n="work.pairTitle">手机扫码，连回工作电脑</h2>
+            <a class="work-text-link" href="https://github.com/pi-rust/rpi-work/blob/main/docs/guides/node-connection.md" target="_blank" rel="noreferrer"><span data-i18n="work.connectGuide">连接、绑定和撤销指南</span> ↗</a>
+          </div>
+          <div class="pair-demo" data-pair-demo data-step="1">
+            <figure class="pair-stage">
+              <div class="pair-toolbar">
+                <span data-i18n="work.pairDemo">界面演示 · 示例码无法登录</span>
+                <button type="button" data-pair-play hidden><span data-i18n="work.pairPause">暂停演示</span></button>
+              </div>
+              <div class="pair-art">
+                <div class="pair-screens">
+                  <a class="pair-desktop" data-pair-screen="desktop" data-image-preview href="./images/workrpi/pair-desktop.webp" target="_blank" rel="noreferrer" data-i18n-attr="aria-label|work.pairZoomDesktop">
+                    <img class="pair-capture" data-frames="1 2" src="./images/workrpi/pair-desktop.webp" alt="WorkrPi 桌面授权窗口" data-i18n-attr="alt|work.pairDesktopAlt" width="1440" height="940" loading="lazy" />
+                    <img class="pair-capture" data-frames="3 4" src="./images/workrpi/pair-workbench.webp" alt="桌面端项目会话" data-i18n-attr="alt|work.pairChatAlt" width="1320" height="800" loading="lazy" aria-hidden="true" />
+                  </a>
+                  <a class="pair-phone" data-pair-screen="phone" data-image-preview href="./images/workrpi/pair-scanner.webp" target="_blank" rel="noreferrer" data-i18n-attr="aria-label|work.pairZoomPhone">
+                    <img class="pair-capture" data-frames="1" src="./images/workrpi/pair-scanner.webp" alt="手机扫描桌面上的示例二维码" data-i18n-attr="alt|work.pairScanAlt" width="720" height="1560" loading="lazy" />
+                    <img class="pair-capture" data-frames="2" src="./images/workrpi/pair-confirm.webp" alt="手机端核对电脑地址" data-i18n-attr="alt|work.pairConfirmAlt" width="720" height="1560" loading="lazy" aria-hidden="true" />
+                    <img class="pair-capture" data-frames="3 4" src="./images/workrpi/pair-phone.webp" alt="手机端查看项目会话" data-i18n-attr="alt|work.pairPhoneAlt" width="390" height="844" loading="lazy" aria-hidden="true" />
+                    <span class="pair-beam" aria-hidden="true"></span>
+                    <span class="pair-tap" aria-hidden="true"></span>
+                  </a>
+                </div>
+                <div class="pair-route" aria-hidden="true">
+                  <span data-i18n="work.pairComputer">工作电脑</span>
+                  <span class="pair-track"></span>
+                  <strong data-pair-path data-i18n="work.pairScanPath">扫码</strong>
+                  <span class="pair-track"></span>
+                  <span data-pair-device>Android</span>
+                </div>
+              </div>
+              <figcaption><span data-pair-count>01 / 04</span><strong data-pair-caption data-i18n="work.pairScan">扫码绑定</strong><small data-i18n="work.pairZoomHint">点击屏幕查看大图</small></figcaption>
+            </figure>
+            <div class="pair-steps" role="group" data-i18n-attr="aria-label|work.navConnect">
+              <button type="button" data-pair-step="1" aria-pressed="true"><span>01</span><strong data-i18n="work.pairScan">扫码绑定</strong><span data-i18n="work.pairScanBody">在电脑「设置 → 工作协同」中启用本机协同、允许连接，并在「外网发现」开启漫游。选择「绑定设备」，签发绑定授权码。</span></button>
+              <button type="button" data-pair-step="2" aria-pressed="false"><span>02</span><strong data-i18n="work.pairConfirm">手机确认</strong><span data-i18n="work.pairConfirmBody">首次绑定建议连同一 Wi-Fi。用 Android 版 WorkrPi 扫码，核对电脑地址后点「确认绑定并登录」。普通扫码登录不会开启漫游。</span></button>
+              <button type="button" data-pair-step="3" aria-pressed="false"><span>03</span><strong data-i18n="work.lanTitle">局域网互联</strong><span data-i18n="work.lanBody">打开「局域网发现」，同网设备可以找到电脑。手机优先直连，在原来的项目中查看任务进度。</span></button>
+              <button type="button" data-pair-step="4" aria-pressed="false"><span>04</span><strong data-i18n="work.roamTitle">跨网漫游与内网穿透</strong><span data-i18n="work.roamBody">换到移动网络后，从「最近连接」打开原电脑。直连不可达时，WorkrPi 通过 EasyTier 尝试 NAT 穿透，也可按配置使用中继。</span></button>
+            </div>
+          </div>
+          <p class="work-roam-note" data-i18n="work.roamNote">漫游需要电脑保持在线，并允许已绑定的 Android 设备从外网发现本机。连接仅用于访问这台电脑上的 WorkrPi 节点，绑定可随时撤销。</p>
+        </section>
+        <section class="work-start page-section">
+          <h2 data-i18n="work.start">从电脑开始，连接移动端</h2>
+          <ol>
+            <li data-i18n="work.step1">在电脑上打开 WorkrPi，按提示下载 rpi 或选择已安装的程序。</li>
+            <li data-i18n="work.step2">点左侧「项目」旁的 +，选择「添加项目」，打开一个文件夹。</li>
+            <li data-i18n="work.step3">在输入栏选择模型，输入任务并按 Enter。没有可用模型时，先在「设置 → 模型」添加供应商。</li>
+            <li data-i18n="work.step4">要在手机或平板上继续，打开电脑的「工作协同」，签发一次性授权码，再用移动端扫码登录。</li>
+          </ol>
+        </section>
+      </main>
+      <footer class="footer">
+        <div class="footer-brand"><img class="brand-logo" src="./logo.png" alt="" width="26" height="26" /><span>rpi</span><span class="footer-tagline">Iron &amp; Brush · Rust Agent Runtime</span></div>
+        <div class="footer-links">
+          <a href="https://rpi-docs.bigfisharc.cn/" target="_blank" rel="noopener noreferrer" data-i18n="nav.documentation">文档</a>
+          <a href="./packages.html" data-i18n="nav.packages">扩展</a>
+          <a href="./workrpi.html">WorkrPi</a>
+          <a href="./support.html" data-i18n="support.author">赞助作者</a>
+          <a href="https://github.com/bigfish1913/pi-rust" target="_blank" rel="noreferrer">GitHub ↗</a>
+          <a href="https://github.com/bigfish1913/pi-rust/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a>
+        </div>
+      </footer>
+    </div>
+    <dialog class="work-lightbox" aria-label="界面预览" data-i18n-attr="aria-label|work.preview">
+      <form class="work-lightbox-close" method="dialog">
+        <button type="submit" autofocus aria-label="关闭" data-i18n-attr="aria-label|packages.closeScreenshots">×</button>
+      </form>
+      <img alt="" />
+    </dialog>
+    <script type="module" src="./workrpi.js?v=image-preview"></script>
+  
+    <script defer src="./site-nav.js?v=iron-brush-1"></script>
+  </body>
+</html>

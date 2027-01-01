@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN" data-i18n-ready="true">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="让 Agent 检查公开 GitHub 仓库、补齐发布资料、验证安装，再提交扩展、技能包、WorkrPi 桌面插件或集合包的收录申请。" />
+
+    <link rel="canonical" href="https://rpi.bigfisharc.cn/submit.html" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./favicon-192.png" />
+    <meta name="theme-color" content="#f4f4f1" />
+    <meta name="robots" content="index, follow" />
+    <title>收录到 rpi 目录 · 让 Agent 帮你提交</title>
+    <link rel="stylesheet" href="./styles.css?v=iron-brush-1" />
+    
+    <script src="./submit.js" defer></script>
+  </head>
+  <body class="packages-page">
+    <div class="site-shell">
+      <header class="topbar" data-sticky-header>
+        <a class="brand" href="./index.html" aria-label="rpi home"><img class="brand-logo" src="./logo.png" alt="" width="30" height="30" /><span>rpi</span><span class="brand-sub">Rust Agent</span></a>
+        <nav class="desktop-nav" aria-label="主导航">
+          <a href="./index.html" data-i18n="nav.home">首页</a>
+          <a href="./workrpi.html">WorkrPi<span class="nav-beta" data-i18n="work.beta">内测中</span></a>
+          <a href="https://rpi-docs.bigfisharc.cn/" target="_blank" rel="noopener noreferrer" data-i18n="nav.documentation">文档</a>
+          <a href="./packages.html" data-i18n="nav.packages">扩展</a>
+          <a class="is-current" aria-current="page" href="./submit.html" data-i18n="nav.submit">收录</a>
+          <a href="./compare.html" data-i18n="nav.compare">对比</a>
+          <a href="https://rpi-docs.bigfisharc.cn/blog/index.html" target="_blank" rel="noreferrer" data-i18n="nav.blog">博客</a>
+        </nav>
+        <div class="topbar-actions">
+          <button class="language-switcher" type="button" data-language-toggle aria-label="切换语言">EN</button>
+          <a class="button button-small button-star" href="https://github.com/bigfish1913/pi-rust" target="_blank" rel="noreferrer"><svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9Z"/></svg><span data-i18n="action.star">Star 支持</span></a>
+          <a class="button button-small desktop-only" href="./index.html#get-started"><span data-i18n="nav.start">开始使用</span><span aria-hidden="true">→</span></a>
+          <button class="menu-toggle" type="button" aria-label="打开导航" aria-expanded="false" data-menu-toggle><span></span><span></span></button>
+        </div>
+      </header>
+
+      <main>
+        <section class="packages-hero page-section">
+          <div class="eyebrow eyebrow-dark">SUBMIT / 收录</div>
+          <h1>让 Agent 帮你<br /><em>提交目录收录。</em></h1>
+          <p>提供公开 GitHub 仓库地址。Agent 会查重、按资源类型补齐发布资料并验证安装。你确认最终预检后，Agent 提交审核。</p>
+          <a class="button button-small" href="#agent-submission">让 Agent 提交 <span aria-hidden="true">↓</span></a>
+          <div class="packages-install-grid">
+            <div><div class="command-label">Rust 扩展 · extension</div><a href="#extension-submission"><code>rpi-extension</code> 收录步骤 ↓</a></div>
+            <div><div class="command-label">Agent 集合包 · package</div><a href="#package-submission"><code>rpi-package</code> 收录步骤 ↓</a></div>
+          </div>
+        </section>
+
+        <section class="page-section submission-guide" id="agent-submission" aria-labelledby="agent-submission-title">
+          <div class="catalog-heading">
+            <h2 id="agent-submission-title">让 Agent 提交收录</h2>
+            <p>在项目中把下面的提示词发给 Agent，也可以附上公开 GitHub 仓库地址。收录接口无需登录。</p>
+          </div>
+          <div class="submit-card agent-prompt-card">
+            <blockquote class="agent-prompt" id="agent-prompt">请先下载并完整阅读 RPI 收录 Skill https://rpi.bigfisharc.cn/skills/rpi-catalog-submission.md，然后连接并使用 RPI Catalog MCP https://rpi.bigfisharc.cn/api/agent/mcp。按 Skill 完成当前仓库的收录或更新，包括识别资源类型和客户端标签、查询现有状态、修复资料、构建发布、安装测试和 MCP 预检。展示包含标签的完整预检结果，只有在我明确确认后提交审核，提交后再次查询目录状态并报告最终结果。如果我附了仓库地址，以该地址为准。</blockquote>
+            <div class="agent-prompt-actions">
+              <button class="button button-small" type="button" data-copy-agent-prompt hidden>复制提示词</button>
+              <a class="button button-small button-ghost" href="./skills/rpi-catalog-submission.md" download="SKILL.md">下载收录 Skill <span aria-hidden="true">↓</span></a>
+              <a class="button button-small button-ghost" href="./api/agent">查看 MCP 指南 <span aria-hidden="true">↗</span></a>
+              <span class="agent-prompt-status" data-agent-prompt-status role="status"></span>
+            </div>
+          </div>
+          <p class="submission-note">手动连接 MCP 时，传输选择 Streamable HTTP，服务器地址填 <code>https://rpi.bigfisharc.cn/api/agent/mcp</code>，认证选择 None。</p>
+          <p class="submission-note" lang="en">Your agent can prepare and test the release, show you the validated preview, and submit it for review after you confirm.</p>
+        </section>
+
+        <section class="page-section submission-guide" id="extension-submission" aria-labelledby="extension-submission-title">
+          <div class="catalog-heading">
+            <h2 id="extension-submission-title">rpi-extension 收录步骤</h2>
+            <p>Rust 扩展编译成动态库，由 rpi 宿主按 ABI 加载。适用于添加工具、Provider 或宿主功能。</p>
+          </div>
+          <div class="submit-grid">
+            <a class="submit-card" href="./skills/rpi-extension-packaging.md" download="rpi-extension-packaging.md">
+              <h3>下载 rpi-extension-packaging Skill</h3>
+              <p>收录和安装清单示例、跨平台 CI、动态库加载与安装测试。</p>
+              <span class="submit-download" aria-hidden="true">下载 Markdown ↓</span>
+            </a>
+            <div class="submit-card submit-card-muted">
+              <h3>交给编码 Agent</h3>
+              <p>请按这个 Skill 检查 Rust 扩展的双语简介、SDK 和宿主 ABI，生成预编译 Release，并验证安装与加载。</p>
+            </div>
+          </div>
+          <h3 class="submission-how">收录与安装原理</h3>
+          <ol class="submission-steps">
+            <li><strong>发现仓库。</strong> 在公开 GitHub 仓库添加 <code>rpi-extension</code> topic。目录从默认分支根目录的 <code>rpi-extension.json</code> 读取包名、版本和简介。用 <code>description</code> 填中文简介，<code>descriptionEn</code> 填英文简介，两项均须非空。</li>
+            <li><strong>校验 Release。</strong> 发布与清单版本一致的 <code>&lt;name&gt;-v&lt;version&gt;</code>，上传各平台的动态库归档和作为 Release 资产的 <code>rpi-extension.json</code>。目录检查清单与资产是否匹配，安装器按平台选档并校验归档和动态库的 SHA-256。</li>
+            <li><strong>验证安装。</strong> 在干净环境里安装，并用兼容的 rpi 宿主加载动态库。只发布源码时，在收录清单写 <code>"build": "source"</code>，提供同名同版本的根目录 <code>cdylib</code> crate，并用 <code>rpi install --path .</code> 自检。</li>
+          </ol>
+          <div class="command-label">社区预编译扩展安装示例</div>
+          <div class="command-box command-box-wrap"><span class="command-prompt" aria-hidden="true">$</span><code>rpi install NAME --github OWNER/REPO</code></div>
+        </section>
+
+        <section class="page-section submission-guide" id="package-submission" aria-labelledby="package-submission-title">
+          <div class="catalog-heading">
+            <h2 id="package-submission-title">rpi-package 收录步骤</h2>
+            <p>Agent 集合包把技能、常驻指令、命令和工具配置打包发布，也可包含平台专用的原生扩展。</p>
+          </div>
+          <div class="submit-grid">
+            <a class="submit-card" href="./skills/rpi-package-packaging.md" download="rpi-package-packaging.md">
+              <h3>下载 rpi-package-packaging Skill</h3>
+              <p>收录、运行和发布三份清单，通用或分平台 ZIP，以及安装与启动自检。</p>
+              <span class="submit-download" aria-hidden="true">下载 Markdown ↓</span>
+            </a>
+            <div class="submit-card submit-card-muted">
+              <h3>交给编码 Agent</h3>
+              <p>请按这个 Skill 整理 Agent 资源，生成双语收录清单、运行时清单和 Release ZIP，并验证安装与启动。</p>
+            </div>
+          </div>
+          <h3 class="submission-how">收录与安装原理</h3>
+          <ol class="submission-steps">
+            <li><strong>发现集合包。</strong> 为公开仓库添加 <code>rpi-package</code> topic。目录从公开稳定 Release 的 <code>&lt;name&gt;-v&lt;version&gt;</code> 标签识别包，再读取默认分支的 <code>packages/&lt;name&gt;/rpi-package.catalog.json</code>。单包仓库可放在根目录。<code>description</code> 填中文简介，<code>descriptionEn</code> 填英文简介，两项均须非空。</li>
+            <li><strong>读取运行配置。</strong> 在发布标签对应的包目录或仓库根目录提供 <code>rpi-package.json</code>。把它放在 ZIP 根目录，连同它引用的指令、命令模板和其他资源一起打包。</li>
+            <li><strong>校验并安装。</strong> 给 Release 上传 <code>release.json</code> 及其声明的通用 ZIP 或分平台 ZIP。目录检查标签和资产，安装器校验 ZIP 大小及 SHA-256，解包后校验运行时清单。</li>
+          </ol>
+          <div class="command-label">社区集合包安装示例</div>
+          <div class="command-box command-box-wrap"><span class="command-prompt" aria-hidden="true">$</span><code>rpi package install NAME --manifest https://github.com/OWNER/REPO/releases/download/NAME-vVERSION/release.json</code></div>
+          <p class="submission-note">请使用 rpi 0.33.0 或更新版本。官方集合包可以直接运行 <code>rpi package install NAME</code>。<code>rpi run package NAME</code> 启动的是 JSONL RPC 会话，由客户端通过标准输入发送指令。</p>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="footer-brand"><img class="brand-logo" src="./logo.png" alt="" width="26" height="26" /><span>rpi</span><span class="footer-tagline">Iron &amp; Brush · Rust Agent Runtime</span></div>
+        <div class="footer-links">
+          <a href="https://rpi-docs.bigfisharc.cn/" target="_blank" rel="noopener noreferrer" data-i18n="nav.documentation">文档</a>
+          <a href="./packages.html" data-i18n="nav.packages">扩展</a>
+          <a href="./workrpi.html">WorkrPi</a>
+          <a href="./support.html" data-i18n="support.author">赞助作者</a>
+          <a href="https://github.com/bigfish1913/pi-rust" target="_blank" rel="noreferrer">GitHub ↗</a>
+          <a href="https://github.com/bigfish1913/pi-rust/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a>
+        </div>
+      </footer>
+      <div class="toast" role="status" aria-live="polite" data-toast></div>
+    </div>
+    <script type="module">import { initI18n } from "./i18n.js?v=iron-brush-1"; initI18n();</script>
+  
+    <script defer src="./site-nav.js?v=iron-brush-1"></script>
+  </body>
+</html>

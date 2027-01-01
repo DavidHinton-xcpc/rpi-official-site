@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="查看 RpiWork 桌面插件的界面截图、版本和安装方式。" />
+    <meta name="theme-color" content="#f4f4f1" />
+    <title>桌面插件详情 · rpi</title>
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="stylesheet" href="./styles.css?v=iron-brush-1" />
+    
+  </head>
+  <body class="packages-page">
+    <div class="site-shell">
+      <header class="topbar" data-sticky-header>
+        <a class="brand" href="./index.html" aria-label="rpi home"><img class="brand-logo" src="./logo.png" alt="" width="30" height="30" /><span>rpi</span><span class="brand-sub">Rust Agent</span></a>
+        <nav class="desktop-nav" aria-label="主导航">
+          <a href="./index.html" data-i18n="nav.home">首页</a>
+          <a href="./workrpi.html">WorkrPi<span class="nav-beta" data-i18n="work.beta">内测中</span></a>
+          <a href="https://rpi-docs.bigfisharc.cn/" target="_blank" rel="noopener noreferrer" data-i18n="nav.documentation">文档</a>
+          <a class="is-current" aria-current="page" href="./packages.html" data-i18n="nav.packages">扩展</a>
+          <a href="./submit.html" data-i18n="nav.submit">收录</a>
+          <a href="./compare.html" data-i18n="nav.compare">对比</a>
+          <a href="https://rpi-docs.bigfisharc.cn/blog/index.html" target="_blank" rel="noreferrer" data-i18n="nav.blog">博客</a>
+        </nav>
+        <div class="topbar-actions">
+          <button class="language-switcher" type="button" data-language-toggle aria-label="切换语言">EN</button>
+          <a class="button button-small button-star" href="https://github.com/bigfish1913/pi-rust" target="_blank" rel="noreferrer"><svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9Z"/></svg><span data-i18n="action.star">Star 支持</span></a>
+          <a class="button button-small desktop-only" href="./index.html#get-started"><span data-i18n="nav.start">开始使用</span><span aria-hidden="true">→</span></a>
+          <button class="menu-toggle" type="button" aria-label="打开导航" aria-expanded="false" data-menu-toggle><span></span><span></span></button>
+        </div>
+      </header>
+      <main class="page-section plugin-detail">
+        <p class="plugin-detail-status" data-plugin-status role="status" data-i18n="plugin.loading">正在加载插件…</p>
+        <article data-plugin-detail hidden>
+          <header class="plugin-detail-heading">
+            <div class="plugin-detail-meta">
+              <span class="package-type type-plugin" data-i18n="packages.type.plugin">桌面插件</span>
+              <span class="package-badge is-official" data-official hidden data-i18n="packages.official">官方</span>
+              <span class="package-badge is-testing" data-testing hidden data-i18n="packages.testing">测试</span>
+              <span class="package-badge" data-version hidden></span>
+            </div>
+            <h1 data-name></h1>
+            <code data-id></code>
+            <p data-description hidden></p>
+          </header>
+          <div class="plugin-detail-layout plugin-detail-body">
+            <section class="plugin-gallery" id="screenshots" aria-labelledby="plugin-screenshots-title" hidden>
+              <h2 id="plugin-screenshots-title" data-i18n="plugin.galleryTitle">界面截图</h2>
+              <figure>
+                <div class="plugin-gallery-frame">
+                  <a data-original target="_blank" rel="noreferrer" data-i18n-attr="aria-label|plugin.original">
+                    <img data-main-image alt="" decoding="async" />
+                    <span class="plugin-gallery-open" data-i18n="plugin.openImage">查看大图 ↗</span>
+                  </a>
+                  <p data-image-error role="status" data-i18n="packages.screenshotUnavailable" hidden>这张截图暂时无法加载。</p>
+                </div>
+                <figcaption aria-live="polite" data-caption></figcaption>
+              </figure>
+              <div class="plugin-gallery-thumbnails" data-thumbnails role="group" data-i18n-attr="aria-label|packages.screenshots"></div>
+            </section>
+            <section class="submit-card plugin-install plugin-side-card" aria-labelledby="plugin-install-title">
+              <h2 id="plugin-install-title" data-i18n="plugin.install">安装插件</h2>
+              <p data-compatibility hidden></p>
+              <a class="button button-small" data-download target="_blank" rel="noreferrer" hidden></a>
+              <ol class="plugin-install-steps" data-install-steps hidden>
+                <li data-download-step></li>
+                <li data-i18n="plugin.importStep">在 WorkrPi 中打开「设置 → 集成 → 资源目录 → 插件」，选择「导入插件 TAR」并确认安装。</li>
+              </ol>
+              <p data-install-unavailable data-i18n="packages.desktopUnavailable" hidden>当前没有可下载的构建产物。</p>
+              <a class="button button-small button-ghost" data-repository target="_blank" rel="noreferrer" data-i18n="plugin.repository" hidden>查看 GitHub 项目</a>
+              <div class="plugin-targets" data-targets hidden>
+                <h3 data-i18n="plugin.platforms">支持平台</h3>
+                <ul></ul>
+              </div>
+            </section>
+          </div>
+        </article>
+      </main>
+      <footer class="footer">
+        <div class="footer-brand"><img class="brand-logo" src="./logo.png" alt="" width="26" height="26" /><span>rpi</span><span class="footer-tagline">Iron &amp; Brush · Rust Agent Runtime</span></div>
+        <div class="footer-links">
+          <a href="https://rpi-docs.bigfisharc.cn/" target="_blank" rel="noopener noreferrer" data-i18n="nav.documentation">文档</a>
+          <a href="./packages.html" data-i18n="nav.packages">扩展</a>
+          <a href="./workrpi.html">WorkrPi</a>
+          <a href="./support.html" data-i18n="support.author">赞助作者</a>
+          <a href="https://github.com/bigfish1913/pi-rust" target="_blank" rel="noreferrer">GitHub ↗</a>
+          <a href="https://github.com/bigfish1913/pi-rust/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a>
+        </div>
+      </footer>
+    </div>
+    <script type="module" src="./plugin.js?v=stable-plugin-releases"></script>
+  
+    <script defer src="./site-nav.js?v=iron-brush-1"></script>
+  </body>
+</html>
