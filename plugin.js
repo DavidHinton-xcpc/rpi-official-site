@@ -1,5 +1,5 @@
-import { getLocale, initI18n, onLocaleChange, t } from './i18n.js?v=zed-eng-r4';
-import { pluginDownload, pluginRepositoryUrl, pluginScreenshots, pluginSummary } from './plugin-media.js?v=zed-eng-r4';
+import { getLocale, initI18n, onLocaleChange, t } from './i18n.js?v=zed-eng-r6';
+import { pluginDownload, pluginRepositoryUrl, pluginScreenshots, pluginSummary } from './plugin-media.js?v=zed-eng-r6';
 
 const $ = (selector) => document.querySelector(selector);
 const status = $('[data-plugin-status]');

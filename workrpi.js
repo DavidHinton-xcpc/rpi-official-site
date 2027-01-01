@@ -1,4 +1,4 @@
-import { initI18n, t } from './i18n.js?v=zed-eng-r4';
+import { initI18n, t } from './i18n.js?v=zed-eng-r6';
 
 const preview = document.querySelector('[data-preview]');
 const links = document.querySelectorAll('[data-preview-link]');
