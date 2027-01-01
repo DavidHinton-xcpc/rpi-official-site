@@ -327,6 +327,7 @@ function setupGallery() {
    Live package count (graceful fallback to embedded 64)
    -------------------------------------------------------------------------- */
 async function loadLivePackageCount() {
+  if (/(^|\.)github\.io$/i.test(window.location.hostname)) return;
   try {
     const resp = await fetch('./api/meta', { headers: { accept: 'application/json' } });
     if (!resp.ok) return;

@@ -503,8 +503,11 @@ function renderList() {
   }));
 }
 
+const HAS_LIVE_CATALOG_API = !/(^|\.)github\.io$/i.test(window.location.hostname);
+
 async function loadCatalog() {
   try {
+    if (!HAS_LIVE_CATALOG_API) throw new Error('Static hosting: using bundled snapshot');
     const packages = new Map();
     for (let page = 1; ; page += 1) {
       const response = await fetch(`./api/packages?sort=name&perPage=100&page=${page}`, {
@@ -521,7 +524,7 @@ async function loadCatalog() {
     return { packages: [...packages.values()], metadata: null, categories: await loadApiMeta() };
   } catch (error) {
     // Static hosting / CDN without the API: fall back to the exported snapshot.
-    console.warn('[packages] API unavailable, using static snapshot', error);
+    if (HAS_LIVE_CATALOG_API) console.warn('[packages] API unavailable, using static snapshot', error);
     const [items, meta] = await Promise.all(
       ['./data/packages.json', './data/packages-meta.json'].map(async (url) => {
         const response = await fetch(url);

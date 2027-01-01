@@ -127,6 +127,7 @@ async function init() {
 
   let item = null;
   try {
+    if (/(^|\.)github\.io$/i.test(window.location.hostname)) throw new Error('Static hosting');
     const response = await fetch(`./api/packages/${encodeURIComponent(name)}`, { headers: { accept: 'application/json' } });
     if (response.ok) item = await response.json();
     else if (response.status !== 404) throw new Error(`API ${response.status}`);
