@@ -518,40 +518,69 @@ function renderList() {
 
 const HAS_LIVE_CATALOG_API = !/(^|\.)github\.io$/i.test(window.location.hostname);
 
-async function loadCatalog() {
-  try {
-    if (!HAS_LIVE_CATALOG_API) throw new Error('Static hosting: using bundled snapshot');
-    const packages = new Map();
-    for (let page = 1; ; page += 1) {
-      const response = await fetch(`./api/packages?sort=name&perPage=100&page=${page}`, {
-        headers: { accept: 'application/json' },
-      });
-      if (!response.ok) throw new Error(`API ${response.status}`);
-      const { items, meta } = await response.json();
-      for (const item of items) {
-        const kind = ['package', 'plugin'].includes(item.type) ? item.type : 'extension';
-        packages.set(`${kind}:${item.name}`, item);
-      }
-      if (!items.length || page * meta.per_page >= meta.total) break;
+function fetchWithTimeout(url, ms = 4500, extra = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  return fetch(url, { ...extra, signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
+async function loadSnapshotCatalog() {
+  const [items, meta] = await Promise.all(
+    ['./data/packages.json', './data/packages-meta.json'].map(async (url) => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Failed to load ${url}: ${response.status}`);
+      return response.json();
+    }),
+  );
+  return { packages: items, metadata: meta, categories: meta.categories ?? [] };
+}
+
+async function fetchLiveCatalogApi() {
+  const packages = new Map();
+  for (let page = 1; ; page += 1) {
+    const response = await fetchWithTimeout(`./api/packages?sort=name&perPage=100&page=${page}`, 4500, {
+      headers: { accept: 'application/json' },
+    });
+    if (!response.ok) throw new Error(`API ${response.status}`);
+    const { items, meta } = await response.json();
+    if (!Array.isArray(items) || !items.length) throw new Error('Empty API response');
+    for (const item of items) {
+      const kind = ['package', 'plugin'].includes(item.type) ? item.type : 'extension';
+      packages.set(`${kind}:${item.name}`, item);
     }
-    return { packages: [...packages.values()], metadata: null, categories: await loadApiMeta() };
-  } catch (error) {
-    // Static hosting / CDN without the API: fall back to the exported snapshot.
-    if (HAS_LIVE_CATALOG_API) console.warn('[packages] API unavailable, using static snapshot', error);
-    const [items, meta] = await Promise.all(
-      ['./data/packages.json', './data/packages-meta.json'].map(async (url) => {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`Failed to load ${url}: ${response.status}`);
-        return response.json();
-      }),
-    );
-    return { packages: items, metadata: meta, categories: meta.categories ?? [] };
+    if (!meta || page * meta.per_page >= meta.total) break;
   }
+  return { packages: [...packages.values()], metadata: null, categories: await loadApiMeta() };
+}
+
+async function loadCatalog() {
+  if (!HAS_LIVE_CATALOG_API) return loadSnapshotCatalog();
+  // Race snapshot and live API: snapshot renders immediately (or vice versa) so catalog never stalls on slow API.
+  const snapshotPromise = loadSnapshotCatalog();
+  const livePromise = fetchLiveCatalogApi().catch(() => null);
+  const first = await Promise.race([
+    snapshotPromise.then((v) => ({ source: 'snapshot', value: v })).catch(() => null),
+    livePromise.then((v) => (v ? { source: 'live', value: v } : null)),
+  ]);
+  const initial = first?.value || (await snapshotPromise);
+  if (first?.source !== 'live') {
+    livePromise.then((live) => {
+      if (live && live.packages.length) {
+        state.packages = localizeData(live.packages, 'packages');
+        state.rawPackages = live.packages;
+        renderRecent();
+        renderCategories();
+        renderTagFilters();
+        renderList();
+      }
+    }).catch(() => {});
+  }
+  return initial;
 }
 
 async function loadApiMeta() {
   try {
-    const response = await fetch('./api/meta', { headers: { accept: 'application/json' } });
+    const response = await fetchWithTimeout('./api/meta', 3500, { headers: { accept: 'application/json' } });
     if (!response.ok) return [];
     const data = await response.json();
     return data.categories ?? [];
