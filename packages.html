@@ -28,9 +28,9 @@
     <meta name="twitter:description" content="rpi 软件包目录，查找和安装已发布的 Rust 扩展与 Agent 集合包。" />
     <meta name="twitter:image" content="https://rpi.bigfisharc.cn/og-image.png" />
     <title>扩展与技能目录 · rpi</title>
-    <link rel="preload" href="./fonts/rpi-xingshu.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="./fonts/rpi-xingshu-bold.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./styles.css?v=iron-brush-1" />
+    <link rel="preload" href="./fonts/plex-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./fonts/plex-sans-sc-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./styles.css?v=zed-engineering-1" />
     
     <script defer src="https://stat.laofu.online/script.js" data-website-id="ed386bec-9be6-486a-b184-d72a437dd346" data-performance="true"></script>
     <script defer src="https://stat.laofu.online/recorder.js" data-website-id="ed386bec-9be6-486a-b184-d72a437dd346"></script>
@@ -59,7 +59,7 @@
       <main>
         <section class="packages-hero page-section">
           <div class="eyebrow eyebrow-dark" data-i18n="packages.eyebrow">RPI / 扩展目录</div>
-          <h1 data-i18n-html="packages.heroTitle">把 Agent 的能力，<br /><em>装进你的工作流。</em></h1>
+          <h1 data-i18n-html="packages.heroTitle">扩展、技能与桌面插件目录</h1>
           <p data-i18n="packages.heroBody">为现有工作流安装扩展，也可以安装包含技能、工具和指令的 Agent 集合包。</p>
           <div class="packages-install-grid">
             <div><div class="command-label" data-i18n="packages.extension">扩展包</div><div class="packages-install"><span class="command-prompt">$</span><code>rpi install rpi-ask-user</code><button type="button" data-copy-command data-i18n-attr="aria-label|action.copy">⧉</button></div></div>
@@ -71,7 +71,7 @@
 
         <section class="package-catalog page-section">
           <h1 class="plugin-catalog-title" data-plugin-catalog-title data-i18n="plugin.catalogTitle" hidden>桌面插件</h1>
-          <div class="catalog-heading"><div><div class="eyebrow eyebrow-dark"><span data-i18n="packages.discover">DISCOVER /</span> <span data-package-count>0</span> <span data-i18n="packages.catalogLabel">软件包</span></div><h2 data-i18n="packages.catalogTitle">最近更新的扩展与集合包。</h2></div><p data-i18n="packages.catalogBody">下载量合计 crates.io 累计下载和 GitHub 稳定 Release 安装归档下载。</p></div>
+          <div class="catalog-heading"><div><div class="eyebrow eyebrow-dark"><span data-i18n="packages.discover">发现 /</span> <span data-package-count>0</span> <span data-i18n="packages.catalogLabel">软件包</span></div><h2 data-i18n="packages.catalogTitle">最近更新的扩展与集合包。</h2></div><p data-i18n="packages.catalogBody">下载量合计 crates.io 累计下载和 GitHub 稳定 Release 安装归档下载。</p></div>
           <div class="recent-packages" data-recent-packages></div>
           <div class="catalog-toolbar"><label class="search-field"><span aria-hidden="true">⌕</span><input type="search" data-i18n-attr="placeholder|packages.search" aria-label="搜索软件包" data-package-search /></label><button type="button" class="button button-small toolbar-button" data-jump-search><span data-i18n="packages.queryBtn">查询</span></button><a class="button button-small button-ghost toolbar-button" href="./submit.html"><span data-i18n="packages.submitBtn">我要收录</span><span aria-hidden="true">↗</span></a><label class="select-field"><span data-i18n="packages.type">类型</span><select aria-label="按类型筛选" data-i18n-attr="aria-label|packages.type" data-package-type><option value="all" selected data-i18n="packages.allTypes">全部类型</option><option value="extension" data-i18n="packages.type.extension">扩展</option><option value="skill" data-i18n="packages.type.skill">技能包</option><option value="package" data-i18n="packages.type.package">集合包</option></select></label><label class="select-field"><span data-i18n="packages.category">分类</span><select aria-label="按分类筛选" data-i18n-attr="aria-label|packages.category" data-package-category><option value="all" selected data-i18n="packages.categoryAll">全部分类</option></select></label><label class="select-field"><span data-i18n="packages.sort">排序</span><select aria-label="包排序" data-i18n-attr="aria-label|packages.sort" data-package-sort><option value="downloads" data-i18n="packages.downloads">下载量</option><option value="recent" selected data-i18n="packages.recent">最近更新</option><option value="name" data-i18n="packages.name">名称 A-Z</option></select></label></div>
           <div class="category-chips" data-category-chips hidden></div>
@@ -84,7 +84,7 @@
           <div class="catalog-meta"><span data-results-count>0 个结果</span><button type="button" class="reset-button" data-reset data-i18n="packages.reset">重置筛选 ↺</button></div>
           <div class="package-list" data-package-list></div>
           <nav class="pagination" data-pagination hidden aria-label="分页"></nav>
-          <div class="empty-state" data-empty-state hidden data-i18n="packages.empty">当前还没有发布软件包，后续接入 registry 后会显示在这里。</div>
+          <div class="empty-state" data-empty-state hidden data-i18n="packages.empty">没有匹配的软件包，试试其他关键词或筛选条件。</div>
         </section>
       </main>
       <footer class="footer">
@@ -102,6 +102,6 @@
     </div>
     <script src="./packages.js?v=duplicate-names" type="module"></script>
   
-    <script defer src="./site-nav.js?v=iron-brush-1"></script>
+    <script defer src="./site-nav.js?v=zed-engineering-1"></script>
   </body>
 </html>

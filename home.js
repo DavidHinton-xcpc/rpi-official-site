@@ -34,19 +34,19 @@ function setupHeader() {
    Six entrances data (bilingual via home2.ent* keys in locales.json)
    -------------------------------------------------------------------------- */
 const ENTRANCES = [
-  { k: 1, shortKey: 'ent1Name', kickerKey: 'ent1Kicker', enKey: 'ent1En', bodyKey: 'ent1Body', b1: 'ent1B1', b2: 'ent1B2', b3: 'ent1B3', cmdKey: 'ent1Cmd', linkKey: 'ent1Link', href: 'https://rpi-docs.bigfisharc.cn/rpi/guide.html', pos: { x: 50, y: 9 } },
-  { k: 2, shortKey: 'ent2Name', kickerKey: 'ent2Kicker', enKey: 'ent2En', bodyKey: 'ent2Body', b1: 'ent2B1', b2: 'ent2B2', b3: 'ent2B3', cmdKey: 'ent2Cmd', linkKey: 'ent2Link', href: './packages.html?type=extension', pos: { x: 86, y: 29 } },
-  { k: 3, shortKey: 'ent3Name', kickerKey: 'ent3Kicker', enKey: 'ent3En', bodyKey: 'ent3Body', b1: 'ent3B1', b2: 'ent3B2', b3: 'ent3B3', cmdKey: 'ent3Cmd', linkKey: 'ent3Link', href: './workrpi.html', pos: { x: 86, y: 71 } },
-  { k: 4, shortKey: 'ent4Name', kickerKey: 'ent4Kicker', enKey: 'ent4En', bodyKey: 'ent4Body', b1: 'ent4B1', b2: 'ent4B2', b3: 'ent4B3', cmdKey: 'ent4Cmd', linkKey: 'ent4Link', href: 'https://rpi-docs.bigfisharc.cn/extensions/guides/remote.html', pos: { x: 50, y: 91 } },
-  { k: 5, shortKey: 'ent5Name', kickerKey: 'ent5Kicker', enKey: 'ent5En', bodyKey: 'ent5Body', b1: 'ent5B1', b2: 'ent5B2', b3: 'ent5B3', cmdKey: 'ent5Cmd', linkKey: 'ent5Link', href: 'https://rpi-docs.bigfisharc.cn/extensions/catalog.html', pos: { x: 14, y: 71 } },
-  { k: 6, shortKey: 'ent6Name', kickerKey: 'ent6Kicker', enKey: 'ent6En', bodyKey: 'ent6Body', b1: 'ent6B1', b2: 'ent6B2', b3: 'ent6B3', cmdKey: 'ent6Cmd', linkKey: 'ent6Link', href: 'https://rpi-docs.bigfisharc.cn/rpi/sdk.html', pos: { x: 14, y: 29 } },
+  { k: 1, shortKey: 'ent1Name', img: './images/entrances/ent1-tui.webp', kickerKey: 'ent1Kicker', enKey: 'ent1En', bodyKey: 'ent1Body', b1: 'ent1B1', b2: 'ent1B2', b3: 'ent1B3', cmdKey: 'ent1Cmd', linkKey: 'ent1Link', href: 'https://rpi-docs.bigfisharc.cn/rpi/guide.html', pos: { x: 50, y: 9 } },
+  { k: 2, shortKey: 'ent2Name', img: './images/entrances/ent2-web.webp', kickerKey: 'ent2Kicker', enKey: 'ent2En', bodyKey: 'ent2Body', b1: 'ent2B1', b2: 'ent2B2', b3: 'ent2B3', cmdKey: 'ent2Cmd', linkKey: 'ent2Link', href: './packages.html?type=extension', pos: { x: 86, y: 29 } },
+  { k: 3, shortKey: 'ent3Name', img: './images/entrances/ent3-workrpi.webp', kickerKey: 'ent3Kicker', enKey: 'ent3En', bodyKey: 'ent3Body', b1: 'ent3B1', b2: 'ent3B2', b3: 'ent3B3', cmdKey: 'ent3Cmd', linkKey: 'ent3Link', href: './workrpi.html', pos: { x: 86, y: 71 } },
+  { k: 4, shortKey: 'ent4Name', img: './images/entrances/ent4-mobile.webp', kickerKey: 'ent4Kicker', enKey: 'ent4En', bodyKey: 'ent4Body', b1: 'ent4B1', b2: 'ent4B2', b3: 'ent4B3', cmdKey: 'ent4Cmd', linkKey: 'ent4Link', href: './workrpi.html#mobile', pos: { x: 50, y: 91 } },
+  { k: 5, shortKey: 'ent5Name', img: './images/entrances/ent6-mcp.webp', kickerKey: 'ent5Kicker', enKey: 'ent5En', bodyKey: 'ent5Body', b1: 'ent5B1', b2: 'ent5B2', b3: 'ent5B3', cmdKey: 'ent5Cmd', linkKey: 'ent5Link', href: './packages.html?type=extension', pos: { x: 14, y: 71 } },
+  { k: 6, shortKey: 'ent6Name', img: './images/entrances/ent7-sdk.webp', kickerKey: 'ent6Kicker', enKey: 'ent6En', bodyKey: 'ent6Body', b1: 'ent6B1', b2: 'ent6B2', b3: 'ent6B3', cmdKey: 'ent6Cmd', linkKey: 'ent6Link', href: 'https://rpi-docs.bigfisharc.cn/rpi/sdk.html', pos: { x: 14, y: 29 } },
 ];
 
 const HERO_ITEMS = [
-  { labelZh: '终端 TUI', labelEn: 'Terminal', title: 'rpi · terminal', img: './images/gallery/tui-native-mono.webp', cmd: 'rpi', link: '#gallery', phone: false },
-  { labelZh: '浏览器 Web', labelEn: 'Browser', title: 'rpi-web · workspace', img: './images/gallery/rpi-web-live-desktop.webp', cmd: 'rpi install rpi-web', link: './packages.html?type=extension', phone: false },
-  { labelZh: 'WorkrPi 桌面', labelEn: 'WorkrPi Desktop', title: 'workrpi · GPUI desktop', img: './images/gallery/workrpi-dark.webp', cmd: 'WorkrPi', link: './workrpi.html', phone: false },
-  { labelZh: '手机移动', labelEn: 'Mobile', title: 'rpi-web · mobile view', img: './images/gallery/rpi-web-live-mobile.webp', cmd: 'LAN / 4G / 5G', link: './workrpi.html#mobile', phone: true },
+  { labelZh: '终端 TUI', labelEn: 'Terminal', title: 'rpi · terminal', img: './images/entrances/ent1-tui.webp', cmd: 'rpi', link: '#entrances', phone: false },
+  { labelZh: '浏览器 Web', labelEn: 'Browser (rpi-web)', title: 'rpi-web · diff review', img: './images/entrances/ent2-web.webp', cmd: 'rpi install rpi-web', link: './packages.html?type=extension', phone: false },
+  { labelZh: 'WorkrPi 桌面', labelEn: 'WorkrPi Desktop', title: 'workrpi · GPUI desktop', img: './images/entrances/ent3-workrpi.webp', cmd: 'WorkrPi v0.1.93', link: './workrpi.html', phone: false },
+  { labelZh: '手机移动', labelEn: 'Mobile', title: 'desktop + phone · same session', img: './images/entrances/ent4-mobile.webp', cmd: '扫码配对 · 同一工作区', link: './workrpi.html#mobile', phone: false },
 ];
 
 let activeEntrance = 0;
@@ -55,83 +55,88 @@ let activeHero = 0;
 function renderEntrance(index) {
   activeEntrance = index;
   const item = ENTRANCES[index];
-  const stage = $('[data-orbit-stage]');
   const detail = $('[data-entrance-detail]');
-  if (!stage || !detail) return;
+  const img = $('[data-entrance-img]');
+  if (!detail) return;
 
-  $$('.orbit-node', stage).forEach((btn, i) => {
-    btn.classList.toggle('is-active', i === index);
-    btn.setAttribute('aria-pressed', String(i === index));
+  $$('[data-entrance-tab]').forEach((btn, i) => {
+    const active = i === index;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', String(active));
+    btn.tabIndex = active ? 0 : -1;
   });
-  $$('.orbit-spoke', stage).forEach((line, i) => line.classList.toggle('is-active', i === index));
+
+  if (img && item.img) {
+    const nextSrc = item.img;
+    if (img.getAttribute('src') !== nextSrc) {
+      img.style.opacity = '0';
+      const pre = new Image();
+      pre.onload = () => { img.src = nextSrc; img.alt = t(`home2.${item.shortKey}`); img.style.opacity = '1'; };
+      pre.onerror = () => { img.src = nextSrc; img.style.opacity = '1'; };
+      pre.src = nextSrc;
+    } else {
+      img.alt = t(`home2.${item.shortKey}`);
+    }
+  }
 
   detail.innerHTML = `
-    <div>
-      <div class="entrance-detail-head">
-        <span class="entrance-detail-index">0${item.k}</span>
-        <span class="entrance-detail-cmd">${esc(t(`home2.${item.cmdKey}`))}</span>
+    <div class="entrance-info-top">
+      <div style="min-width:0;flex:1">
+        <h3>${esc(t(`home2.${item.shortKey}`))}</h3>
+        <div class="ed-en">${esc(t(`home2.${item.enKey}`))}</div>
       </div>
-      <h3>${esc(t(`home2.${item.shortKey}`))}</h3>
-      <div class="ed-en">${esc(t(`home2.${item.enKey}`))}</div>
-      <p class="ed-body">${esc(t(`home2.${item.bodyKey}`))}</p>
-      <ul>
-        <li>${esc(t(`home2.${item.b1}`))}</li>
-        <li>${esc(t(`home2.${item.b2}`))}</li>
-        <li>${esc(t(`home2.${item.b3}`))}</li>
-      </ul>
+      <code class="entrance-cmd-chip">${esc(t(`home2.${item.cmdKey}`))}</code>
     </div>
-    <div class="entrance-detail-foot">
-      <a href="${esc(item.href)}" target="_blank" rel="noopener noreferrer">${esc(t(`home2.${item.linkKey}`))}</a>
-      <span class="note" style="font-size:12.5px">0${item.k} / 06</span>
+    <p class="ed-body">${esc(t(`home2.${item.bodyKey}`))}</p>
+    <ul class="entrance-points">
+      <li>${esc(t(`home2.${item.b1}`))}</li>
+      <li>${esc(t(`home2.${item.b2}`))}</li>
+      <li>${esc(t(`home2.${item.b3}`))}</li>
+    </ul>
+    <div class="entrance-info-foot">
+      <a href="${esc(item.href)}" ${item.href.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''}>${esc(t(`home2.${item.linkKey}`))}</a>
+      <span style="font-family:var(--font-mono);font-size:12px;color:var(--muted)">0${item.k} / 06</span>
     </div>
   `;
 }
 
 function setupEntrances() {
-  const stage = $('[data-orbit-stage]');
-  if (!stage) return;
-  const spokes = $('[data-orbit-spokes]', stage);
+  const tabsWrap = $('[data-entrances-tabs]');
+  if (!tabsWrap) return;
+  tabsWrap.innerHTML = ENTRANCES.map((item, i) => `
+    <button type="button" role="tab" class="entrance-tab ${i === 0 ? 'is-active' : ''}" data-entrance-tab="${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">
+      <span class="et-kicker">0${item.k}</span>
+      <span class="et-name">${esc(t(`home2.${item.shortKey}`))}</span>
+    </button>
+  `).join('');
 
-  // SVG viewBox 600x520; core at (300, 260)
-  ENTRANCES.forEach((item, i) => {
-    // Stop spokes slightly inside the node card so they never poke out on narrow screens
-    const cx = 300 + ((item.pos.x / 100) * 600 - 300) * 0.88;
-    const cy = 260 + ((item.pos.y / 100) * 520 - 260) * 0.88;
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    line.setAttribute('x1', '300');
-    line.setAttribute('y1', '260');
-    line.setAttribute('x2', String(cx));
-    line.setAttribute('y2', String(cy));
-    line.setAttribute('class', 'orbit-spoke');
-    spokes.appendChild(line);
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'orbit-node';
-    const narrow = window.innerWidth <= 720;
-    const nx = narrow ? Math.min(82, Math.max(18, item.pos.x)) : item.pos.x;
-    const ny = narrow ? (item.pos.y === 9 ? 10 : item.pos.y === 91 ? 90 : item.pos.y) : item.pos.y;
-    btn.style.left = `${nx}%`;
-    btn.style.top = `${ny}%`;
-    btn.setAttribute('aria-label', t(`home2.${item.shortKey}`));
+  const buttons = $$('[data-entrance-tab]', tabsWrap);
+  buttons.forEach((btn, i) => {
     btn.addEventListener('click', () => renderEntrance(i));
-    btn.addEventListener('mouseenter', () => renderEntrance(i));
-    stage.appendChild(btn);
+    btn.addEventListener('keydown', (ev) => {
+      let next = null;
+      if (ev.key === 'ArrowRight') next = (i + 1) % ENTRANCES.length;
+      if (ev.key === 'ArrowLeft') next = (i - 1 + ENTRANCES.length) % ENTRANCES.length;
+      if (ev.key === 'Home') next = 0;
+      if (ev.key === 'End') next = ENTRANCES.length - 1;
+      if (next !== null) {
+        ev.preventDefault();
+        renderEntrance(next);
+        buttons[next].focus();
+      }
+    });
   });
-
-  renderEntrance(0);
+  renderEntrance(activeEntrance || 0);
 }
 
 function syncEntrancesText() {
-  const stage = $('[data-orbit-stage]');
-  if (!stage) return;
-  const nodes = $$('.orbit-node', stage);
-  ENTRANCES.forEach((item, i) => {
-    if (!nodes[i]) return;
-    nodes[i].innerHTML = `<span class="node-kicker">${esc(t(`home2.${item.kickerKey}`))}</span><span class="node-name">${esc(t(`home2.${item.shortKey}`))}</span>`;
-    nodes[i].setAttribute('aria-label', t(`home2.${item.shortKey}`));
+  const tabsWrap = $('[data-entrances-tabs]');
+  if (!tabsWrap) return;
+  $$('[data-entrance-tab]', tabsWrap).forEach((btn, i) => {
+    const nameEl = btn.querySelector('.et-name');
+    if (nameEl) nameEl.textContent = t(`home2.${ENTRANCES[i].shortKey}`);
   });
-  renderEntrance(activeEntrance);
+  renderEntrance(activeEntrance || 0);
 }
 
 /* --------------------------------------------------------------------------
@@ -239,9 +244,8 @@ rpi --mode json -p "List the risks in src/lib.rs"
 # Resume the most recent session after an interruption
 rpi --continue
 
-# Headless server on a remote dev machine + local TUI client
-rpi --server --port 7777
-rpi --connect 127.0.0.1:7777 --token <token>`,
+# Headless stdio host driven by extensions / MCP bridge
+rpi --mode rpc`,
   },
 ];
 
@@ -267,7 +271,54 @@ function updateCode() {
   const file = $('[data-code-file]');
   const content = $('[data-code-content]');
   if (file) file.textContent = ex.file;
-  if (content) content.textContent = ex.code;
+  if (content) {
+    content.innerHTML = highlightCode(ex.code, ex.file);
+    $$('[data-code-index]').forEach((b) => b.classList.remove('is-active'));
+  }
+}
+
+function escapeHtml(v) {
+  return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function highlightCode(src, file) {
+  const isToml = file.endsWith('.toml');
+  const isShell = file.endsWith('.sh');
+  const pattern = isToml
+    ? /(#[^\n]*)|("[^"\n]*")|(^\s*\[[^\]\n]+\])|(^\s*[a-zA-Z0-9_-]+)(?=\s*=)|(\b\d+(?:\.\d+)*\b)/gm
+    : isShell
+      ? /(#[^\n]*)|("[^"\n]*")|^(rpi\b)/gm
+      : /(\/\/[^\n]*)|("(?:\\.|[^"\\])*")|(#\[[^\]]*\])|\b(use|mod|pub|struct|impl|fn|let|mut|async|await|move|for|in|while|if|else|return|match|trait|type|const|static|crate|self|Self|tokio)\b|\b(i32|u32|usize|String|Vec|Option|Result|Box|Self)\b|\b([a-zA-Z_][a-zA-Z0-9_]*)\s*(?=\()|\b(\d+)\b/g;
+
+  let out = '';
+  let last = 0;
+  let m;
+  while ((m = pattern.exec(src)) !== null) {
+    out += escapeHtml(src.slice(last, m.index));
+    const [full, cm, str, extra3, kw, type, fn, num] = m;
+    if (isToml) {
+      if (cm) out += `<span class="tok-cm">${escapeHtml(cm)}</span>`;
+      else if (str) out += `<span class="tok-str">${escapeHtml(str)}</span>`;
+      else if (extra3) out += `<span class="tok-type">${escapeHtml(extra3)}</span>`;
+      else if (kw) out += `<span class="tok-kw">${escapeHtml(kw)}</span>`;
+      else out += `<span class="tok-num">${escapeHtml(full)}</span>`;
+    } else if (isShell) {
+      if (cm) out += `<span class="tok-cm">${escapeHtml(cm)}</span>`;
+      else if (str) out += `<span class="tok-str">${escapeHtml(str)}</span>`;
+      else out += `<span class="tok-fn">${escapeHtml(full)}</span>`;
+    } else {
+      if (cm) out += `<span class="tok-cm">${escapeHtml(cm)}</span>`;
+      else if (str) out += `<span class="tok-str">${escapeHtml(str)}</span>`;
+      else if (extra3) out += `<span class="tok-attr">${escapeHtml(extra3)}</span>`;
+      else if (kw) out += `<span class="tok-kw">${escapeHtml(kw)}</span>`;
+      else if (type) out += `<span class="tok-type">${escapeHtml(type)}</span>`;
+      else if (fn) out += `<span class="tok-fn">${escapeHtml(fn)}</span>`;
+      else out += `<span class="tok-num">${escapeHtml(num || full)}</span>`;
+    }
+    last = pattern.lastIndex;
+  }
+  out += escapeHtml(src.slice(last));
+  return out;
 }
 
 /* --------------------------------------------------------------------------

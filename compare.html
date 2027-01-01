@@ -28,9 +28,9 @@
     <meta name="twitter:description" content="rpi 1,000 Agent 并发基准，比较共享宿主与独立进程的内存、进程数和耗时，并提供与原生 TypeScript pi 的同机性能对比。" />
     <meta name="twitter:image" content="https://rpi.bigfisharc.cn/og-image.png" />
     <title>性能与功能对比 · rpi</title>
-    <link rel="preload" href="./fonts/rpi-xingshu.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="./fonts/rpi-xingshu-bold.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./styles.css?v=iron-brush-1" />
+    <link rel="preload" href="./fonts/plex-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./fonts/plex-sans-sc-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./styles.css?v=zed-engineering-1" />
     
     <script defer src="https://stat.laofu.online/script.js" data-website-id="ed386bec-9be6-486a-b184-d72a437dd346" data-performance="true"></script>
     <script defer src="https://stat.laofu.online/recorder.js" data-website-id="ed386bec-9be6-486a-b184-d72a437dd346"></script>
@@ -59,7 +59,7 @@
       <main>
         <section class="compare-hero page-section">
           <div class="eyebrow eyebrow-dark" data-i18n="compare.eyebrow">RPI / 对比</div>
-          <h1 data-i18n-html="compare.heroTitle">和别人比，<br /><em>差别在哪。</em></h1>
+          <h1 data-i18n-html="compare.heroTitle">rpi 与其他方案的对比</h1>
           <p data-i18n="compare.heroBody">查看 rpi 在 1,000 个 Agent 并发时的资源占用，以及 rpi 与原生 TypeScript pi 的冷启动、内存和安装体积对比。</p>
         </section>
 
@@ -109,7 +109,7 @@
 
         <section class="compare-table-section page-section">
           <h2 class="comparison-structure-title" data-i18n="compare.structureTitle">功能与架构对比</h2>
-          <p class="compare-note" data-i18n="compare.tableNote">语言与许可证取自各项目官方仓库（2026-09），分发方式以各自官方文档为准。对比会过时，请以官方为准。</p>
+          <p class="compare-note" data-i18n="compare.tableNote">实现语言与许可证取自各项目官方仓库（2026-09），分发方式以各自官方文档为准。对比会过时，请以官方为准。</p>
 
           <div class="compare-table-wrap">
             <table class="compare-table">
@@ -126,7 +126,7 @@
               <tbody>
                 <tr class="is-rpi">
                   <th scope="row">rpi</th>
-                  <td data-i18n="compare.rpi.impl">Rust（10 个 crate）</td>
+                  <td data-i18n="compare.rpi.impl">Rust（11 个产品 crate）</td>
                   <td data-i18n="compare.rpi.license">MIT</td>
                   <td data-i18n="compare.rpi.dist">cargo / 预编译二进制</td>
                   <td data-i18n="compare.rpi.embed">✅ 就是库，CLI 只是其中一层</td>
@@ -174,31 +174,31 @@
             <div class="eyebrow eyebrow-dark" data-i18n="compare.whenEyebrow">PICK RPI WHEN</div>
             <h2 data-i18n="compare.whenTitle">什么时候选 rpi</h2>
             <ul class="compare-list">
-              <li data-i18n="compare.when.0">你要把 agent loop 放进自己的 Rust 程序，而不是驱动一个别人的 CLI。</li>
-              <li data-i18n="compare.when.1">你关心进程边界：Rust 二进制、明确的 crate 分层、可替换的 Provider。</li>
-              <li data-i18n="compare.when.2">你需要在无网络、无 API key 的环境里对 agent 循环写确定性的测试。</li>
-              <li data-i18n="compare.when.3">你想要一个崩溃后可续跑、日志损坏能自愈的会话层。</li>
+              <li data-i18n="compare.when.0">你要把 agent loop 放进自己的 Rust 程序，而不是去驱动一个别人的 CLI。</li>
+              <li data-i18n="compare.when.1">你在意进程边界：单个 Rust 二进制、明确的 crate 分层、可替换的 Provider。</li>
+              <li data-i18n="compare.when.2">你需要在无网络、无 API key 的环境里对 agent 循环写确定性测试。</li>
+              <li data-i18n="compare.when.3">你想要一个崩溃可续跑、日志损坏能自愈的会话层。</li>
             </ul>
           </div>
           <div class="compare-verdict-col">
             <div class="eyebrow eyebrow-dark" data-i18n="compare.whenNotEyebrow">LOOK ELSEWHERE WHEN</div>
             <h2 data-i18n="compare.whenNotTitle">什么时候别选 rpi</h2>
             <ul class="compare-list compare-list-muted">
-              <li data-i18n="compare.whenNot.0">你只想装完就用，不想碰 Rust 工具链——直接用 Claude Code 或 Codex CLI。</li>
-              <li data-i18n="compare.whenNot.1">你要的是 IDE 里的补全和行内编辑，而不是一个 agent runtime。</li>
-              <li data-i18n="compare.whenNot.2">你需要成熟的云端沙箱和团队协作面板——OpenHands 更合适。</li>
-              <li data-i18n="compare.whenNot.3">你依赖某个特定厂商的账号额度与官方支持渠道。</li>
+              <li data-i18n="compare.whenNot.0">你想要云端全托管的 Agent 团队，不想在自己的机器或服务器上维护任何常驻进程。</li>
+              <li data-i18n="compare.whenNot.1">你要的是 IDE 里的补全与行内编辑，而不是一个 agent runtime。</li>
+              <li data-i18n="compare.whenNot.2">你需要成熟的云端沙箱与团队协作面板——OpenHands 更合适。</li>
+              <li data-i18n="compare.whenNot.3">你依赖某个厂商的账号额度与官方支持渠道。</li>
             </ul>
           </div>
         </section>
 
         <section class="compare-cta page-section">
           <div class="compare-cta-inner on-dark">
-            <h2 data-i18n="compare.ctaTitle">先看它怎么分层，再决定要不要用。</h2>
+            <h2 data-i18n="compare.ctaTitle">先看它怎么分层，再决定用不用。</h2>
             <div class="get-started-links">
-              <a class="button" href="./docs.html" data-i18n="compare.ctaDocs">读文档 <span aria-hidden="true">→</span></a>
-              <a class="button button-ghost" href="https://github.com/bigfish1913/pi-rust" target="_blank" rel="noreferrer" data-i18n="compare.ctaGithub">GitHub 仓库 <span aria-hidden="true">↗</span></a>
-              <a class="button button-ghost" href="./packages.html" data-i18n="compare.ctaPackages">看软件包 <span aria-hidden="true">→</span></a>
+              <a class="button" href="./docs.html" data-i18n="compare.ctaDocs">读文档</a>
+              <a class="button button-ghost" href="https://github.com/bigfish1913/pi-rust" target="_blank" rel="noreferrer" data-i18n="compare.ctaGithub">GitHub 仓库</a>
+              <a class="button button-ghost" href="./packages.html" data-i18n="compare.ctaPackages">看软件包</a>
             </div>
             <p class="compare-footnote" data-i18n="compare.footnote">对比信息取自各项目公开仓库，可能已变化；许可证与分发方式请以各自官方文档为准。</p>
           </div>
@@ -219,6 +219,6 @@
     </div>
     <script src="./compare.js?v=site-nav" type="module"></script>
   
-    <script defer src="./site-nav.js?v=iron-brush-1"></script>
+    <script defer src="./site-nav.js?v=zed-engineering-1"></script>
   </body>
 </html>
