@@ -2352,7 +2352,7 @@ code, pre, kbd, .command-box code, .packages-install code {
 
 /* Refinements round 2: sparse meshing gears + proper block h1 line breaks */
 body {
-  background-image: url('./images/gears-sparse-tile.svg');
+  background-image: url('./images/gears-sparse-tile.svg?v=zed-eng-r4');
   background-size: 1120px 1120px;
   background-repeat: repeat;
 }
