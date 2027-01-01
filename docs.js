@@ -1,4 +1,4 @@
-import { initI18n, localizeData, onLocaleChange, t } from './i18n.js?v=zed-eng-r10';
+import { initI18n, localizeData, onLocaleChange, t } from './i18n.js?v=zed-eng-r15';
 
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];

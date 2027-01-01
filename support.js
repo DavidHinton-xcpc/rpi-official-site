@@ -1,4 +1,4 @@
-import { initI18n } from './i18n.js?v=zed-eng-r10';
+import { initI18n } from './i18n.js?v=zed-eng-r15';
 
 function refreshCommunityImages(now = new Date()) {
   // Use the same UTC+8 calendar day as the README refresh, regardless of visitor timezone.

@@ -1,5 +1,5 @@
-import { getLocale, initI18n, localizeData, onLocaleChange, t } from './i18n.js?v=zed-eng-r10';
-import { pluginDetailUrl, pluginScreenshots, pluginSummary } from './plugin-media.js?v=zed-eng-r10';
+import { getLocale, initI18n, localizeData, onLocaleChange, t } from './i18n.js?v=zed-eng-r15';
+import { pluginDetailUrl, pluginScreenshots, pluginSummary } from './plugin-media.js?v=zed-eng-r15';
 
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
