@@ -1,4 +1,4 @@
-import { initI18n, t, getLocale, onLocaleChange } from './i18n.js?v=20261014-language-fix';
+import { initI18n, t, getLocale, onLocaleChange } from './i18n.js?v=zed-eng-r3';
 
 const $ = (sel, scope = document) => scope.querySelector(sel);
 const $$ = (sel, scope = document) => [...scope.querySelectorAll(sel)];

@@ -2,6 +2,21 @@ const LOCALE_KEY = 'rpi-locale';
 const FALLBACK_LOCALE = 'zh';
 const listeners = new Set();
 let dictionary = null;
+let embeddedUi = null;
+
+export function setEmbeddedHomeDictionary(map) {
+  embeddedUi = map;
+  if (!dictionary && embeddedUi) {
+    dictionary = { zh: { ui: { ...(embeddedUi.zh || {}) } }, en: { ui: { ...(embeddedUi.en || {}) } } };
+  } else if (dictionary && embeddedUi) {
+    // Merge only keys not already present (full dict overrides)
+    for (const lang of ['zh', 'en']) {
+      dictionary[lang] = dictionary[lang] || { ui: {} };
+      dictionary[lang].ui = { ...(embeddedUi[lang] || {}), ...dictionary[lang].ui };
+    }
+  }
+  applyUi();
+}
 let locale = detectLocale();
 let linkObserver = null;
 
@@ -68,12 +83,18 @@ export function localizeData(source, page) {
 
 export function applyUi() {
   document.documentElement.lang = locale === 'en' ? 'en' : 'zh-CN';
-  document.querySelectorAll('[data-i18n]').forEach((element) => { element.textContent = t(element.dataset.i18n); });
-  document.querySelectorAll('[data-i18n-html]').forEach((element) => { element.innerHTML = t(element.dataset.i18nHtml).replaceAll('\n', '<br />'); });
+  const hasKey = (key) => (dictionary?.[locale]?.ui && Object.prototype.hasOwnProperty.call(dictionary[locale].ui, key))
+    || (dictionary?.[FALLBACK_LOCALE]?.ui && Object.prototype.hasOwnProperty.call(dictionary[FALLBACK_LOCALE].ui, key));
+  document.querySelectorAll('[data-i18n]').forEach((element) => {
+    if (hasKey(element.dataset.i18n)) element.textContent = t(element.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach((element) => {
+    if (hasKey(element.dataset.i18nHtml)) element.innerHTML = t(element.dataset.i18nHtml).replaceAll('\n', '<br />');
+  });
   document.querySelectorAll('[data-i18n-attr]').forEach((element) => {
     element.dataset.i18nAttr.split(';').forEach((mapping) => {
       const [attribute, key] = mapping.split('|');
-      element.setAttribute(attribute, t(key));
+      if (hasKey(key)) element.setAttribute(attribute, t(key));
     });
   });
   document.querySelectorAll('[data-language-toggle]').forEach((button) => {
@@ -111,10 +132,15 @@ function syncLocaleLinks() {
   });
 }
 
+let fullDictLoaded = false;
+
 export async function initI18n() {
-  if (!dictionary) {
+  if (!fullDictLoaded) {
     const response = await fetch('./data/locales.json?v=new-docs-link');
-    dictionary = await response.json();
+    if (response.ok) {
+      dictionary = await response.json();
+      fullDictLoaded = true;
+    }
   }
   persistLocale(locale);
   applyUi();

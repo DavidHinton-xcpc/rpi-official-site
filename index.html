@@ -25,7 +25,7 @@
     <title data-i18n="home2.title">rpi — 更小、更快、更方便的 Rust 编程 Agent</title>
     <link rel="preload" href="./fonts/plex-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./fonts/plex-sans-sc-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./styles.css?v=zed-engineering-1" />
+    <link rel="stylesheet" href="./styles.css?v=zed-eng-r3" />
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -73,7 +73,7 @@
             <span class="eyebrow" data-i18n="home2.eyebrow">RUST NATIVE · LIBRARY-FIRST · ABI v1</span>
           </div>
           <div class="hero-title-rules">
-            <h1 class="hero-title" data-i18n-html="home2.heroTitle">更小，更快，更方便的 <em>Agent</em>。</em>。</h1>
+            <h1 class="hero-title" data-i18n-html="home2.heroTitle">更小，更快，更方便的 <em>Agent</em>。</h1>
           </div>
           <p class="hero-lede" data-i18n="home2.heroLead">一个用 Rust 编写的原生编程 Agent。下载独立二进制，配置模型就能在终端使用；同一内核也支持浏览器、桌面与手机客户端，以及 MCP、远程连接和 Rust SDK 嵌入。</p>
           <div class="hero-actions">
@@ -83,7 +83,12 @@
 
           <div class="hero-showcase">
             <div class="hero-switcher-bar">
-              <div class="entry-switcher" role="tablist" aria-label="rpi 界面预览切换" data-hero-tabs></div>
+              <div class="entry-switcher" role="tablist" aria-label="rpi 界面预览切换" data-hero-tabs>
+              <button class="entry-tab is-active" type="button" role="tab" aria-selected="true" data-hero-index="0">终端 TUI</button>
+              <button class="entry-tab" type="button" role="tab" aria-selected="false" data-hero-index="1">浏览器 Web</button>
+              <button class="entry-tab" type="button" role="tab" aria-selected="false" data-hero-index="2">WorkrPi 桌面</button>
+              <button class="entry-tab" type="button" role="tab" aria-selected="false" data-hero-index="3">手机移动</button>
+              </div>
               <span class="hero-switcher-meta">rpi v1.6.1 · WorkrPi v0.1.93</span>
             </div>
             <div class="hero-stage">
@@ -190,7 +195,23 @@
             <figure class="entrance-figure">
               <img data-entrance-img src="./images/entrances/ent1-tui.webp" alt="终端 TUI 界面" loading="lazy" width="1600" height="1000" />
             </figure>
-            <article class="entrance-info" data-entrance-detail aria-live="polite"></article>
+            <article class="entrance-info" data-entrance-detail aria-live="polite"><div class="entrance-info-top">
+              <div style="min-width:0;flex:1">
+                <h3>终端 TUI</h3>
+                <div class="ed-en">Official terminal interface, keyboard-driven and fast.</div>
+              </div>
+              <code class="entrance-cmd-chip">rpi</code>
+            </div>
+            <p class="ed-body">在项目目录运行 rpi，进入官方终端界面（rpi-tui 扩展驱动）：支持斜杠命令、文件路径补全、工具调用面板与多套主题。也支持 rpi -p 单次执行和 --mode json 管道输出。</p>
+            <ul class="entrance-points">
+              <li>快捷键、草稿恢复、会话分叉一应俱全</li>
+              <li>rpi -p 单次执行，--mode json 输出 JSONL 事件流</li>
+              <li>修 Bug 任务峰值 RSS 实测约 40.5 MiB</li>
+            </ul>
+            <div class="entrance-info-foot">
+              <a href="https://rpi-docs.bigfisharc.cn/rpi/guide.html" target="_blank" rel="noopener noreferrer">终端使用指南 ↗</a>
+              <span style="font-family:var(--font-mono);font-size:12px;color:var(--muted)">01 / 06</span>
+            </div></article>
           </div>
         </section>
 
@@ -535,7 +556,7 @@
       <img alt="预览大图" />
     </dialog>
 
-    <script defer src="./site-nav.js?v=zed-engineering-1"></script>
-    <script type="module" src="./home.js?v=zed-engineering-1"></script>
+    <script defer src="./site-nav.js?v=zed-eng-r3"></script>
+    <script type="module" src="./home.js?v=zed-eng-r3"></script>
   </body>
 </html>
