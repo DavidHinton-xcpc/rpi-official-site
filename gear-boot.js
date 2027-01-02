@@ -12,7 +12,7 @@
   }
   function loadDataAndExtend() {
     var run = function () {
-      fetch('./data/gear-bands.json?v=zed-eng-r37')
+      fetch('./data/gear-bands.json?v=zed-eng-r51')
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
           if (!data) return;
