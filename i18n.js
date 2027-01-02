@@ -36,6 +36,7 @@ let locale = detectLocale();
 let linkObserver = null;
 
 function detectLocale() {
+  if (window.__RPI_BOOT_LOCALE__ === 'en' || window.__RPI_BOOT_LOCALE__ === 'zh') return window.__RPI_BOOT_LOCALE__;
   const queryLocale = new URLSearchParams(window.location.search).get('lang');
   if (queryLocale === 'en' || queryLocale === 'zh') return queryLocale;
   let storedLocale = null;
@@ -108,10 +109,19 @@ export function applyUi() {
   const hasKey = (key) => (dictionary?.[locale]?.ui && Object.prototype.hasOwnProperty.call(dictionary[locale].ui, key))
     || (dictionary?.[FALLBACK_LOCALE]?.ui && Object.prototype.hasOwnProperty.call(dictionary[FALLBACK_LOCALE].ui, key));
   document.querySelectorAll('[data-i18n]').forEach((element) => {
-    if (hasKey(element.dataset.i18n)) element.textContent = t(element.dataset.i18n);
+    if (hasKey(element.dataset.i18n)) {
+      const next = t(element.dataset.i18n);
+      if (element.textContent !== next) element.textContent = next;
+    }
   });
+  const normHtml = (s) => String(s || '').replace(/<br\s*\/?>/gi, '<br>').replace(/\s+/g, ' ').trim();
   document.querySelectorAll('[data-i18n-html]').forEach((element) => {
-    if (hasKey(element.dataset.i18nHtml)) element.innerHTML = t(element.dataset.i18nHtml).replaceAll('\n', '<br />');
+    if (hasKey(element.dataset.i18nHtml)) {
+      const next = t(element.dataset.i18nHtml).replaceAll('\n', '<br />');
+      if (normHtml(element.innerHTML) !== normHtml(next)) {
+        element.innerHTML = next;
+      }
+    }
   });
   document.querySelectorAll('[data-i18n-attr]').forEach((element) => {
     element.dataset.i18nAttr.split(';').forEach((mapping) => {
@@ -120,7 +130,8 @@ export function applyUi() {
     });
   });
   document.querySelectorAll('[data-language-toggle]').forEach((button) => {
-    button.textContent = locale === 'en' ? '中' : 'EN';
+    const lbl = locale === 'en' ? '中' : 'EN';
+    if (button.textContent !== lbl) button.textContent = lbl;
     button.setAttribute('aria-label', locale === 'en' ? '切换为中文' : 'Switch to English');
     button.title = locale === 'en' ? '切换为中文' : 'Switch to English';
   });
