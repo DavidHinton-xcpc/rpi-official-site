@@ -1,4 +1,4 @@
-import { hasUiKey, initI18n, onLocaleChange, t } from './i18n.js?v=zed-eng-r19';
+import { hasUiKey, initI18n, onLocaleChange, t } from './i18n.js?v=zed-eng-r26';
 
 const preview = document.querySelector('[data-preview]');
 const links = document.querySelectorAll('[data-preview-link]');
@@ -62,11 +62,34 @@ function setupPairingDemo() {
   const getLocaleSafe = () => (document.documentElement.lang || 'zh').toLowerCase().startsWith('en') ? 'en' : 'zh';
   const translate = (key, fallback = '') => (hasUiKey(key) ? t(key) : (fallback || key));
 
-  // Preload every frame immediately so switching steps never shows a blank frame on mobile networks.
-  demo.querySelectorAll('img.pair-capture').forEach((img) => {
-    const pre = new Image();
-    pre.src = img.getAttribute('src');
-  });
+  // Preload pairing frames once the demo approaches the viewport (600px ahead):
+  // keeps initial hero bandwidth free, yet every frame is ready before the user can tap a step.
+  let pairPreloaded = false;
+  function preloadPairFrames() {
+    if (pairPreloaded) return;
+    pairPreloaded = true;
+    demo.querySelectorAll('img.pair-capture').forEach((img) => {
+      img.loading = 'eager';
+      if (!img.complete) {
+        const pre = new Image();
+        pre.src = img.getAttribute('src');
+      }
+    });
+  }
+  if ('IntersectionObserver' in window) {
+    const preObserver = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        preloadPairFrames();
+        preObserver.disconnect();
+      }
+    }, { rootMargin: '600px 0px 600px 0px' });
+    preObserver.observe(stage);
+  } else {
+    preloadPairFrames();
+  }
+  // Also preload immediately when user reaches for a step button (pointerdown/focus gives ~150ms head start)
+  steps.forEach((s) => s.addEventListener('pointerdown', preloadPairFrames, { passive: true }));
+  demo.addEventListener('focusin', preloadPairFrames);
 
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let paused = motion.matches;

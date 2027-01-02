@@ -1,4 +1,4 @@
-import { getLocale, initI18n, onLocaleChange, t } from './i18n.js?v=zed-eng-r19';
+import { getLocale, initI18n, onLocaleChange, t } from './i18n.js?v=zed-eng-r26';
 import { pluginDownload, pluginRepositoryUrl, pluginScreenshots, pluginSummary } from './plugin-media.js?v=zed-eng-r15';
 
 const $ = (selector) => document.querySelector(selector);

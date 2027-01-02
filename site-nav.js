@@ -7,40 +7,86 @@
   const desktopNav = document.querySelector('.desktop-nav');
 
   if (header) {
-    const updateSticky = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
-    window.addEventListener('scroll', updateSticky, { passive: true });
+    let ticking = false;
+    const updateSticky = () => {
+      header.classList.toggle('is-scrolled', window.scrollY > 8);
+      ticking = false;
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateSticky);
+      }
+    }, { passive: true });
     updateSticky();
   }
 
-  if (!header || !toggle || !desktopNav || document.querySelector('.mobile-menu')) return;
+  if (!header || !toggle || !desktopNav) return;
 
-  const menu = desktopNav.cloneNode(true);
-  menu.className = 'mobile-menu';
-  menu.id = 'mobile-menu';
-  menu.removeAttribute('aria-label');
-  header.after(menu);
+  let menu = document.querySelector('.mobile-menu');
+  if (!menu) {
+    menu = desktopNav.cloneNode(true);
+    menu.className = 'mobile-menu';
+    menu.id = 'mobile-menu';
+    menu.removeAttribute('aria-label');
+    header.after(menu);
+  }
   toggle.setAttribute('aria-controls', menu.id);
 
-  function setOpen(open) {
-    toggle.setAttribute('aria-expanded', String(open));
-    menu.classList.toggle('is-open', open);
+  function labels() {
+    const en = (document.documentElement.lang || 'zh').toLowerCase().startsWith('en');
+    return en ? ['Close navigation', 'Open navigation'] : ['关闭导航', '打开导航'];
   }
 
-  toggle.addEventListener('click', () => {
+  function setOpen(open, returnFocus = false) {
+    toggle.setAttribute('aria-expanded', String(open));
+    const [closeLabel, openLabel] = labels();
+    toggle.setAttribute('aria-label', open ? closeLabel : openLabel);
+    menu.classList.toggle('is-open', open);
+    document.documentElement.classList.toggle('menu-open', open);
+    if (open) {
+      // Ensure no open <dialog> conflicts; close mobile menu when a modal opens instead
+    } else if (returnFocus) {
+      toggle.focus({ preventScroll: true });
+    }
+  }
+
+  toggle.addEventListener('click', (event) => {
+    event.stopPropagation();
     setOpen(toggle.getAttribute('aria-expanded') !== 'true');
   });
+
+  // Clicking ANY link inside the mobile menu closes it immediately (covers in-page #hash links too)
+  menu.addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    if (link) setOpen(false);
+  });
+
   document.addEventListener('click', (event) => {
+    if (!menu.classList.contains('is-open')) return;
     if (!header.contains(event.target) && !menu.contains(event.target)) setOpen(false);
   });
+
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && menu.classList.contains('is-open')) {
-      setOpen(false);
-      toggle.focus();
+      setOpen(false, true);
     }
   });
-  window.matchMedia('(max-width: 1024px)').addEventListener('change', (event) => {
-    if (!event.matches) setOpen(false);
-  });
+
+  // Unified breakpoint with CSS (@media max-width: 1024px): auto-close if resized above breakpoint
+  const mq = window.matchMedia('(min-width: 1025px)');
+  const onBreakpoint = (event) => { if (event.matches) setOpen(false); };
+  if (mq.addEventListener) mq.addEventListener('change', onBreakpoint);
+  else if (mq.addListener) mq.addListener(onBreakpoint);
+
+  // Keep toggle aria-label in sync after language switch
+  if (window.MutationObserver) {
+    new MutationObserver(() => {
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      const [closeLabel, openLabel] = labels();
+      toggle.setAttribute('aria-label', open ? closeLabel : openLabel);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
 })();
 
 /* Compact drafting corner ornaments strictly inside verified block-boundary whitespace. */
@@ -89,12 +135,14 @@
   window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(decorate, 200); });
 })();
 
-/* r25: Soft paper-white radial halos painted as multiple backgrounds ABOVE the gear tile on body.
- * Each halo is sized from ACTUAL text line boxes (Range.getClientRects), NOT container width,
- * so two-column headings and full-width title rules never blanket-wash the side corridors.
- * Background painting order guarantees halos sit above gears and BELOW all DOM text/cards/dividers. */
-(function initGearCopyHalos() {
-  const CONTAINER_SELECTORS = [
+/* r26: Gear-layer opacity attenuation (NO paper patches, gears NEVER disappear).
+ * A dedicated background layer holds the crisp vector gear tile.
+ * A small grayscale alpha-mask canvas makes the gears themselves fade to a soft opacity (~0.34)
+ * behind bare text and return smoothly to full opacity (~0.10 stroke alpha) in open corridors.
+ * mask-image is applied ONLY to #gear-background-layer — never to body, text, or cards.
+ */
+(function initGearOpacityField() {
+  const TARGET_SELECTORS = [
     '.work-nav a',
     '.hero > .hero-eyebrow-row',
     '.hero > .hero-title-rules',
@@ -126,6 +174,7 @@
     '.packages-hero > .eyebrow',
     '.packages-hero > h1',
     '.packages-hero > p',
+    '.packages-install-note',
     '.compare-hero > .eyebrow',
     '.compare-hero > h1',
     '.compare-hero > p',
@@ -138,26 +187,31 @@
     '.blog-hero > .eyebrow',
     '.blog-hero > h1',
     '.blog-hero > p',
-    '.docs-hero > p',
     'main .catalog-meta',
     'main #catalog-tag-label',
     'main [data-interface-note]',
   ];
 
-  let gearLayerCss = null;
-  function getGearLayerCss() {
-    if (gearLayerCss) return gearLayerCss;
-    const bi = getComputedStyle(document.body).backgroundImage;
-    const urls = bi.match(/url\((?:"[^"]*"|'[^']*'|[^)]*)\)/g) || [];
-    const found = urls.find((u) => u.length > 5000 || u.includes('gears-sparse-tile')) || urls[0];
-    if (found && found.includes('data:image/svg+xml')) {
-      gearLayerCss = found;
-      return gearLayerCss;
+  let layer = null;
+  let maskCanvas = null;
+  let mCtx = null;
+  let rafId = 0;
+  let lastSig = '';
+
+  function ensureLayer() {
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.id = 'gear-background-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      document.documentElement.appendChild(layer);
     }
-    return null;
+    if (!maskCanvas) {
+      maskCanvas = document.createElement('canvas');
+      mCtx = maskCanvas.getContext('2d');
+    }
+    return layer;
   }
 
-  // Measure actual text glyph boxes, grouped by proximity so one text block gets ONE compact ellipse
   function measureTextClusters(el) {
     const boxes = [];
     const range = document.createRange();
@@ -166,7 +220,7 @@
     while ((node = walk.nextNode())) {
       if (!node.nodeValue || !node.nodeValue.trim()) continue;
       const p = node.parentElement;
-      if (!p || p.closest('button, code, [hidden]')) continue;
+      if (!p || p.closest('button, [hidden]')) continue;
       range.selectNodeContents(node);
       const rects = range.getClientRects();
       for (const r of rects) {
@@ -177,12 +231,11 @@
       const r = el.getBoundingClientRect();
       if (r.width > 8 && r.height > 8) boxes.push(r);
     }
-    // Group lines that belong to the same heading/paragraph (gap < 28px vertically and overlapping horizontally)
     boxes.sort((a, b) => a.top - b.top);
     const clusters = [];
     for (const r of boxes) {
       const last = clusters[clusters.length - 1];
-      if (last && (r.top - last.bottom) < 28 && r.left < last.right + 40 && last.left < r.right + 40) {
+      if (last && (r.top - last.bottom) < 26 && r.left < last.right + 36 && last.left < r.right + 36) {
         last.left = Math.min(last.left, r.left);
         last.right = Math.max(last.right, r.right);
         last.bottom = Math.max(last.bottom, r.bottom);
@@ -193,76 +246,147 @@
     return clusters;
   }
 
-  function applyHalos() {
-    const gear = getGearLayerCss();
-    if (!gear) return;
+  function collectEllipses() {
+    const els = new Set();
+    TARGET_SELECTORS.forEach((sel) => document.querySelectorAll(sel).forEach((el) => els.add(el)));
     const scrollY = window.scrollY || window.pageYOffset || 0;
-    const PAPER = '245,244,243';
-    const ellipses = [];
-    for (const sel of CONTAINER_SELECTORS) {
-      document.querySelectorAll(sel).forEach((el) => {
-        if (el.closest('[hidden]')) return;
-        const cs = getComputedStyle(el);
-        if (cs.display === 'none' || cs.visibility === 'hidden') return;
-        const r = el.getBoundingClientRect();
-        if (r.width < 8 || r.height < 8) return;
-        const clusters = measureTextClusters(el);
-        clusters.forEach((c) => {
-          const w = c.right - c.left;
-          const h = c.bottom - c.top;
-          const padX = Math.round(Math.min(72, Math.max(34, w * 0.06)));
-          const padY = Math.round(Math.min(48, Math.max(26, h * 0.32)));
-          const rx = Math.round(w / 2 + padX);
-          const ry = Math.round(h / 2 + padY);
-          // Inside fraction pCore (covers 100% of glyph extents on X and Y axes), color is 100% opaque paper.
-          const pCore = Math.min(94, Math.hypot(w / (2 * rx), h / (2 * ry)) * 100);
-          const span = 100 - pCore;
-          const stops = `radial-gradient(closest-side, rgba(${PAPER},1) 0%, rgba(${PAPER},1) ${pCore.toFixed(1)}%, rgba(${PAPER},0.86) ${(pCore + span * 0.3).toFixed(1)}%, rgba(${PAPER},0.48) ${(pCore + span * 0.62).toFixed(1)}%, rgba(${PAPER},0.14) ${(pCore + span * 0.88).toFixed(1)}%, rgba(${PAPER},0) 100%)`;
-          const cx = Math.round((c.left + c.right) / 2);
-          const cy = Math.round((c.top + c.bottom) / 2 + scrollY);
-          ellipses.push({ cx, cy, rx, ry, stops });
-        });
+    const out = [];
+    els.forEach((el) => {
+      if (el.closest('[hidden]')) return;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return;
+      if (el.tagName === 'A' || el.tagName === 'BUTTON') return; // links/chips have their own hit boxes
+      const r = el.getBoundingClientRect();
+      if (r.width < 10 || r.height < 8) return;
+      measureTextClusters(el).forEach((c) => {
+        const w = c.right - c.left;
+        const h = c.bottom - c.top;
+        const cx = (c.left + c.right) / 2;
+        const cy = (c.top + c.bottom) / 2 + scrollY;
+        // Wide feather so attenuation is gradual and imperceptible as a shape
+        const rx = Math.max(90, w * 0.5 + 105);
+        const ry = Math.max(56, h * 0.5 + 62);
+        out.push({ cx, cy, rx, ry });
       });
-    }
-
-    const bgImg = [];
-    const bgRep = [];
-    const bgPos = [];
-    const bgSize = [];
-    ellipses.forEach(({ cx, cy, rx, ry, stops }) => {
-      bgImg.push(stops);
-      bgRep.push('no-repeat');
-      bgPos.push(`${cx - rx}px ${cy - ry}px`);
-      bgSize.push(`${rx * 2}px ${ry * 2}px`);
     });
-    bgImg.push(gear);
-    bgRep.push('repeat');
-    bgPos.push('50% 0%');
-    bgSize.push('1120px 1120px');
-
-    document.body.style.setProperty('background-image', bgImg.join(', '), 'important');
-    document.body.style.setProperty('background-repeat', bgRep.join(', '), 'important');
-    document.body.style.setProperty('background-position', bgPos.join(', '), 'important');
-    document.body.style.setProperty('background-size', bgSize.join(', '), 'important');
+    return out;
   }
 
-  let timer = null;
-  const schedule = () => {
-    clearTimeout(timer);
-    timer = setTimeout(applyHalos, 100);
-  };
+  function redraw() {
+    rafId = 0;
+    ensureLayer();
+    const vw = Math.max(1, window.innerWidth);
+    const docH = Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0, vw);
+    const ellipses = collectEllipses();
+
+    // Quantized signature avoids redundant toDataURL work when nothing meaningful changed
+    const sig = `${vw}x${Math.round(docH / 20)}:` + ellipses.map((e) => `${Math.round(e.cx)},${Math.round(e.cy)},${Math.round(e.rx)},${Math.round(e.ry)}`).join(';');
+    if (sig === lastSig) return;
+    lastSig = sig;
+
+    layer.style.height = `${docH}px`;
+    layer.style.backgroundSize = '1120px 1120px';
+    layer.style.backgroundPosition = '50% 0';
+    layer.style.backgroundRepeat = 'repeat';
+
+    // Low-res mask canvas (1/4 scale): smooth gradients upsample bilinearly for free
+    const S = 0.25;
+    const mw = Math.max(1, Math.ceil(vw * S));
+    const mh = Math.min(4096, Math.max(1, Math.ceil(docH * S)));
+    if (maskCanvas.width !== mw || maskCanvas.height !== mh) {
+      maskCanvas.width = mw;
+      maskCanvas.height = mh;
+    }
+    mCtx.globalCompositeOperation = 'source-over';
+    mCtx.clearRect(0, 0, mw, mh);
+    // Mask alpha = gear opacity! White = opaque gear (1.0), dark = faint gear (never 0 -> never disappears).
+    // Use luminance? CSS default mask-mode for image is 'match-source' -> alpha for PNG.
+    // To avoid overlaps compounding below floor, use alpha=1 everywhere and destination-out with capped fill?
+    // Instead draw on black background and paint radial gradients toward target floor color (gray), with lighter-wins:
+    // Simplest & exact: fill white (gear opacity 1), draw radial gradient from rgba(0,0,0,0.62) (=> opacity 0.38 at center)
+    // using 'source-over' won't go below 0.38 * base if overlaps, so clamp by compositing onto opaque white:
+    // Use globalCompositeOperation='source-atop' over opaque white + radial gradients? Overlaps reduce further.
+    // Solution: fill opaque white, draw each radial gradient with alpha peak 0.62 on a TEMP 1-color layer per cluster? Too slow.
+    // Exact & fast: fill solid rgb(97,97,97) (gear opacity = 97/255 = 0.38!) everywhere, then use 'lighten' composite
+    // to paint radial gradients rising to white (rgb 255)! 'lighten' takes MAX per pixel -> overlaps NEVER go below 0.38!
+    mCtx.fillStyle = 'rgb(62,62,62)';
+    mCtx.fillRect(0, 0, mw, mh);
+
+    // 'lighten' blends by MAX(R,G,B) in non-premultiplied color: opaque gray -> white radial gradient works perfectly.
+    mCtx.globalCompositeOperation = 'lighten';
+    ellipses.forEach(({ cx, cy, rx, ry }) => {
+      mCtx.save();
+      mCtx.translate(cx * S, cy * S);
+      mCtx.scale(rx * S, ry * S);
+      const g = mCtx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      g.addColorStop(0, 'rgb(255,255,255)');
+      g.addColorStop(0.50, 'rgb(255,255,255)');
+      g.addColorStop(0.70, 'rgb(198,198,198)');
+      g.addColorStop(0.86, 'rgb(122,122,122)');
+      g.addColorStop(1, 'rgb(62,62,62)');
+      mCtx.fillStyle = g;
+      mCtx.beginPath();
+      mCtx.arc(0, 0, 1, 0, Math.PI * 2);
+      mCtx.fill();
+      mCtx.restore();
+    });
+    mCtx.globalCompositeOperation = 'source-over';
+
+    // Convert luminance to alpha by encoding gray into alpha channel via 'luminosity'? No: use getImageData (tiny 390/4 x 5000/4 = 125k pixels -> <1ms)
+    const img = mCtx.getImageData(0, 0, mw, mh);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const a = d[i]; // r == g == b
+      d[i] = 20; d[i + 1] = 20; d[i + 2] = 20; // black RGB so alpha channel directly stores gear opacity
+      d[i + 3] = a;
+    }
+    mCtx.putImageData(img, 0, 0);
+
+    const url = maskCanvas.toDataURL('image/png');
+    layer.style.webkitMaskImage = `url("${url}")`;
+    layer.style.maskImage = `url("${url}")`;
+    layer.style.webkitMaskSize = `${vw}px ${docH}px`;
+    layer.style.maskSize = `${vw}px ${docH}px`;
+    layer.style.webkitMaskRepeat = 'no-repeat';
+    layer.style.maskRepeat = 'no-repeat';
+    layer.style.webkitMaskPosition = '0 0';
+    layer.style.maskPosition = '0 0';
+  }
+
+  function schedule() {
+    if (rafId) return;
+    rafId = requestAnimationFrame(redraw);
+  }
+
+  function boot() {
+    // Extract gear URL from CSS before hiding body background-image
+    const bi = getComputedStyle(document.body).backgroundImage;
+    const urls = bi.match(/url\((?:"[^"]*"|'[^']*'|[^)]*)\)/g) || [];
+    const found = urls.find((u) => u.length > 5000 || u.includes('gears-sparse-tile')) || urls[0];
+    if (found) {
+      ensureLayer().style.backgroundImage = found;
+    }
+    document.body.classList.add('gear-mask-active');
+    lastSig = '';
+    schedule();
+
+    window.addEventListener('resize', () => { lastSig = ''; schedule(); }, { passive: true });
+    window.addEventListener('load', () => { lastSig = ''; schedule(); }, { once: true });
+    document.addEventListener('click', () => setTimeout(() => { lastSig = ''; schedule(); }, 180), { passive: true });
+    document.addEventListener('change', () => { lastSig = ''; schedule(); }, { passive: true });
+    if (window.ResizeObserver) {
+      let lastH = document.documentElement.scrollHeight;
+      const ro = new ResizeObserver(() => {
+        const h = document.documentElement.scrollHeight;
+        if (Math.abs(h - lastH) > 16) { lastH = h; lastSig = ''; schedule(); }
+      });
+      ro.observe(document.body);
+    }
+  }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', applyHalos);
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
   } else {
-    applyHalos();
-  }
-  window.addEventListener('load', () => setTimeout(applyHalos, 200));
-  window.addEventListener('resize', schedule, { passive: true });
-  document.addEventListener('click', schedule, { passive: true });
-  document.addEventListener('change', schedule, { passive: true });
-  if (window.ResizeObserver) {
-    const ro = new ResizeObserver(schedule);
-    ro.observe(document.documentElement);
+    boot();
   }
 })();

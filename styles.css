@@ -3383,3 +3383,152 @@ html {
 html::before {
   content: none;
 }
+
+
+/* ==========================================================================
+   r26: Dedicated gear layer with self-opacity alpha mask + borderless topbar controls
+   ========================================================================== */
+
+#gear-background-layer {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+  background-color: transparent !important;
+}
+
+/* Put body into root stacking above the gear layer, keep paper background only via html so gears show through */
+html {
+  background-color: #f5f4f3 !important;
+}
+body.gear-mask-active {
+  background-image: none !important;
+  background-color: transparent !important;
+  position: relative;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   r26: Borderless & transparent topbar controls (EN + two-bar menu)
+   ========================================================================== */
+
+body .topbar .topbar-actions .language-switcher,
+body .topbar .topbar-actions .menu-toggle,
+body.packages-page .language-switcher,
+body.submit-page .language-switcher,
+.language-switcher,
+.menu-toggle {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-width: 0 !important;
+  box-shadow: none !important;
+  border-radius: 6px !important;
+  outline: none !important;
+  backdrop-filter: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body .topbar .topbar-actions .language-switcher {
+  min-width: 36px !important;
+  width: auto !important;
+  height: 42px !important;
+  padding: 0 6px !important;
+  font-family: var(--font-mono) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.04em !important;
+  color: #141413 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s ease, opacity 0.15s ease !important;
+}
+
+body .topbar .topbar-actions .menu-toggle {
+  width: 42px !important;
+  height: 42px !important;
+  padding: 0 !important;
+  margin-left: 2px !important;
+  display: none;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+@media (max-width: 1024px) {
+  body .topbar .topbar-actions .menu-toggle {
+    display: flex !important;
+  }
+}
+
+/* Two crisp equal bars */
+body .topbar .menu-toggle span,
+.menu-toggle span {
+  display: block !important;
+  width: 22px !important;
+  height: 1.8px !important;
+  background: #141413 !important;
+  border-radius: 1px !important;
+  margin: 0 !important;
+  transform-origin: center center !important;
+  transition: transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.18s ease !important;
+}
+
+/* Open state: clean symmetric X (two rotated bars, gap 6px + bar height 1.8px => translate 3.9px) */
+body .topbar .menu-toggle[aria-expanded="true"] span:first-child,
+.menu-toggle[aria-expanded="true"] span:first-child {
+  transform: translateY(3.9px) rotate(45deg) !important;
+}
+body .topbar .menu-toggle[aria-expanded="true"] span:last-child,
+.menu-toggle[aria-expanded="true"] span:last-child {
+  transform: translateY(-3.9px) rotate(-45deg) !important;
+}
+
+/* Subtle press feedback without introducing a box or border */
+body .topbar .topbar-actions .language-switcher:hover,
+body .topbar .topbar-actions .menu-toggle:hover {
+  background: transparent !important;
+  color: #000000 !important;
+  opacity: 0.72;
+}
+body .topbar .topbar-actions .language-switcher:active,
+body .topbar .topbar-actions .menu-toggle:active {
+  background: transparent !important;
+  opacity: 0.5;
+}
+body .topbar .topbar-actions .language-switcher:focus-visible,
+body .topbar .topbar-actions .menu-toggle:focus-visible {
+  outline: 1.5px dashed rgba(20, 20, 19, 0.45) !important;
+  outline-offset: 2px !important;
+}
+
+/* Mobile menu sheet usability: fit viewport height (incl. landscape phones) with internal scroll */
+@media (max-width: 1024px) {
+  .mobile-menu.is-open {
+    max-height: calc(100dvh - var(--header-h) - 8px) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+}
+
+/* Lightbox close button: comfortable 40px touch target on all screens */
+.work-lightbox .work-lightbox-close button,
+.work-lightbox .work-lightbox-close {
+  min-width: 40px !important;
+  min-height: 40px !important;
+  padding: 6px 10px !important;
+  font-size: 22px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
