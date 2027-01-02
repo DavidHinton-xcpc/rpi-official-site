@@ -90,13 +90,13 @@
   // Side corridors softened (max 0.56, min tier unchanged at 0.26).
   // Center ornament gears sit near centerCap (0.22 max unchanged) so cutout patterns read richer in text band.
   var ALPHA = {
-    centerUniform: 0.2,  // Center text band: EVERY gear renders whole & clearly at 0.20
-    centerCap: 0.2,
-    mobileCenter: 0.16,  // Mobile center uniform opacity 0.16
-    sideHigh: 0.37,      // Deepest side tier lightened further: 0.39 -> 0.37
-    sideMid: 0.32,       // Mid side tier: 0.33 -> 0.32
-    sideLow: 0.3,        // Lower-mid tier
-    sideGhost: 0.27,     // Lightest side tier: 0.28 -> 0.27
+    centerUniform: 0.22, // Center text band: EVERY gear renders whole at uniform 0.22 opacity
+    centerCap: 0.22,
+    mobileCenter: 0.2,   // Mobile center uniform opacity 0.20
+    sideHigh: 0.36,      // Narrow opacity range [0.28 .. 0.36]: max/min = 1.29x (minimal transparency spread)
+    sideMid: 0.32,
+    sideLow: 0.3,
+    sideGhost: 0.28,
   };
 
   var layer = doc.getElementById('gear-background-layer');
@@ -290,16 +290,18 @@
           cands.push({ ti: mg[0], cx: vw / 2 + sideX, cy: my + (mg[2] % 50), rot: (mRowIdx * 41) % 360, r: 34, intrinsic: 0.9, kind: 'center' });
         }
       } else if (vw >= 768) {
-        var spanC = measureContentSpan(vw);
-        // Use denser ornament candidate positions and shift them into text-free pockets
-        (L.centerBand || []).forEach(function (g, gi) {
-          var cy = ty + g[2];
-          var rG = g[4] * 0.86;
-          var offsets = [g[1], -g[1], -150, 155, -265, 270, -80, 85, 0];
-          for (var oi = 0; oi < offsets.length; oi++) {
-            cands.push({ ti: g[0], cx: vw / 2 + offsets[oi], cy: cy, rot: g[3] + oi * 17, r: rG, intrinsic: 0.9, kind: 'center', isGapCandidate: oi > 0, primary: oi === 0 });
+        // Extension center rows use the SAME full-scale sizes & spacing as the prerendered first screen
+        var baseRows = [78, 240, 405, 570, 735, 900];
+        for (var br = 0; br < baseRows.length; br++) {
+          var yBase = ty + baseRows[br];
+          for (var sideIdx = 0; sideIdx < 2; sideIdx++) {
+            var xOff = (sideIdx === 0) ? -220 + (br % 2) * 110 : 235 - (br % 2) * 95;
+            if (L.centerBand && L.centerBand.length) {
+              var itemC = L.centerBand[(br * 2 + sideIdx) % L.centerBand.length];
+              cands.push({ ti: itemC[0], cx: vw / 2 + xOff, cy: yBase, rot: (br * 37 + sideIdx * 19) % 360, r: 88 + (br % 3) * 3, intrinsic: 0.9, kind: 'center' });
+            }
           }
-        });
+        }
       }
     }
 
@@ -322,7 +324,7 @@
       for (var k = 0; k < placedPoints.length; k++) {
         var q = placedPoints[k];
         var dx = p.cx - q.cx, dy = p.cy - q.cy;
-        var factor = q.pre ? 0.95 : (p.kind === 'center' && q.kind === 'center' ? 1.35 : 0.78);
+        var factor = (p.kind === 'center' && q.kind === 'center') ? 1.1 : ((p.kind !== q.kind) ? 0.98 : 0.78);
         var lim = factor * (p.r + q.r);
         if (dx * dx + dy * dy < lim * lim) { cxOk = false; break; }
       }
