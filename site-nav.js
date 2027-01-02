@@ -263,9 +263,9 @@
         const h = c.bottom - c.top;
         const cx = (c.left + c.right) / 2;
         const cy = (c.top + c.bottom) / 2 + scrollY;
-        // Wide feather so attenuation is gradual and imperceptible as a shape
-        const rx = Math.max(90, w * 0.5 + 105);
-        const ry = Math.max(56, h * 0.5 + 62);
+        // Compact soft feather: gears stay at full strength right outside the text footprint
+        const rx = Math.max(48, w * 0.5 + 38);
+        const ry = Math.max(32, h * 0.5 + 26);
         out.push({ cx, cy, rx, ry });
       });
     });
@@ -314,15 +314,26 @@
 
     // 'lighten' blends by MAX(R,G,B) in non-premultiplied color: opaque gray -> white radial gradient works perfectly.
     mCtx.globalCompositeOperation = 'lighten';
+    // Side corridors (outside the central 1180px content column) NEVER get attenuated:
+    // clip attenuation strictly to [centerX - 590, centerX + 590] (on 1440px: x in [130, 1310]),
+    // and also paint an extra corridor-boost band outside content so side gears show at 100% strength.
+    const contentHalf = Math.min(vw * 0.46, 590);
+    const contentLeft = vw / 2 - contentHalf;
+    const contentRight = vw / 2 + contentHalf;
+    mCtx.save();
+    mCtx.beginPath();
+    mCtx.rect(contentLeft * S, 0, (contentRight - contentLeft) * S, mh);
+    mCtx.clip();
     ellipses.forEach(({ cx, cy, rx, ry }) => {
+      const effRx = Math.min(rx, contentHalf - 8);
       mCtx.save();
       mCtx.translate(cx * S, cy * S);
-      mCtx.scale(rx * S, ry * S);
+      mCtx.scale(effRx * S, ry * S);
       const g = mCtx.createRadialGradient(0, 0, 0, 0, 0, 1);
       g.addColorStop(0, 'rgb(255,255,255)');
       g.addColorStop(0.50, 'rgb(255,255,255)');
-      g.addColorStop(0.70, 'rgb(198,198,198)');
-      g.addColorStop(0.86, 'rgb(122,122,122)');
+      g.addColorStop(0.72, 'rgb(180,180,180)');
+      g.addColorStop(0.90, 'rgb(92,92,92)');
       g.addColorStop(1, 'rgb(62,62,62)');
       mCtx.fillStyle = g;
       mCtx.beginPath();
@@ -330,6 +341,14 @@
       mCtx.fill();
       mCtx.restore();
     });
+    mCtx.restore();
+
+    // Outside content column, ramp mask back to pure white (opacity 1.0 -> full crisp side gears)
+    mCtx.globalCompositeOperation = 'source-over';
+    mCtx.fillStyle = '#ffffff';
+    mCtx.fillRect(0, 0, contentLeft * S, mh);
+    mCtx.fillRect(contentRight * S, 0, (vw - contentRight) * S + 2, mh);
+    mCtx.globalCompositeOperation = 'lighten';
     mCtx.globalCompositeOperation = 'source-over';
 
     // Convert luminance to alpha by encoding gray into alpha channel via 'luminosity'? No: use getImageData (tiny 390/4 x 5000/4 = 125k pixels -> <1ms)
