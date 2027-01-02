@@ -228,10 +228,13 @@ function pluginCard(item, text) {
   </article>`;
 }
 
+const COPY_ICON_SVG = '<svg class="icon-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+const CHECK_ICON_SVG = '<svg class="icon-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"></path></svg>';
+
 function installCommand(command, name) {
   return `<div class="package-command">
     <code>${esc(command)}</code>
-    <button type="button" aria-label="${esc(t('packages.copyInstall', { name }))}" data-copy-package="${esc(command)}">⧉</button>
+    <button type="button" class="pkg-copy-btn" title="${esc(t('packages.copyInstall', { name }))}" aria-label="${esc(t('packages.copyInstall', { name }))}" data-copy-package="${esc(command)}">${COPY_ICON_SVG}</button>
   </div>`;
 }
 
@@ -506,14 +509,7 @@ function renderList() {
     button.setAttribute('aria-label', t('packages.copyInstall', { name }));
   }));
 
-  $$('[data-copy-package]').forEach((button) => button.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(button.dataset.copyPackage);
-      showToast(t('packages.copySuccess'));
-    } catch {
-      showToast(t('copy.failed'));
-    }
-  }));
+  // data-copy-package clicks handled by delegated listener in setupCopyDelegation()
 }
 
 const HAS_LIVE_CATALOG_API = !/(^|\.)github\.io$/i.test(window.location.hostname);
@@ -698,14 +694,7 @@ async function init() {
     setTimeout(() => input?.focus({ preventScroll: true }), 350);
   });
 
-  $$('[data-copy-command]').forEach((button) => button.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(button.previousElementSibling.textContent);
-      showToast(t('copy.commandSuccess'));
-    } catch {
-      showToast(t('copy.failed'));
-    }
-  }));
+  setupCopyDelegation();
 
   onLocaleChange(() => {
     state.packages = localizeData(state.rawPackages, 'packages');
@@ -713,6 +702,68 @@ async function init() {
     renderCategories();
     renderTagFilters();
     renderList();
+  });
+}
+
+let copyDelegationBound = false;
+
+async function writeClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none;left:-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  const ok = document.execCommand('copy');
+  ta.remove();
+  if (!ok) throw new Error('copy failed');
+}
+
+function flashCopiedIcon(btn) {
+  btn.classList.add('is-copied');
+  btn.innerHTML = CHECK_ICON_SVG;
+  clearTimeout(btn._copiedTimer);
+  btn._copiedTimer = setTimeout(() => {
+    btn.classList.remove('is-copied');
+    btn.innerHTML = COPY_ICON_SVG;
+  }, 1600);
+}
+
+function setupCopyDelegation() {
+  if (copyDelegationBound) return;
+  copyDelegationBound = true;
+  document.addEventListener('click', async (event) => {
+    const pkgBtn = event.target.closest('[data-copy-package]');
+    if (pkgBtn) {
+      event.preventDefault();
+      const cmd = pkgBtn.getAttribute('data-copy-package') || '';
+      try {
+        await writeClipboard(cmd);
+        flashCopiedIcon(pkgBtn);
+        showToast(t('packages.copySuccess'));
+      } catch {
+        showToast(t('copy.failed'));
+      }
+      return;
+    }
+    const cmdBtn = event.target.closest('[data-copy-command]');
+    if (cmdBtn) {
+      event.preventDefault();
+      const wrap = cmdBtn.closest('.packages-install, .command-box, .command-box-wrap') || cmdBtn.parentElement;
+      const codeEl = wrap ? wrap.querySelector('code') : null;
+      const text = (codeEl ? codeEl.textContent : '').trim();
+      if (!text) return;
+      try {
+        await writeClipboard(text);
+        flashCopiedIcon(cmdBtn);
+        showToast(t('copy.commandSuccess'));
+      } catch {
+        showToast(t('copy.failed'));
+      }
+    }
   });
 }
 

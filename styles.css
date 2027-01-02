@@ -3754,3 +3754,252 @@ html[lang="zh-CN"] [lang="en"].en-only-text { display: none !important; }
 h1, h2, h3, h4, strong, .button, .is-current, .package-card h3, .submit-card h3, b {
   -webkit-text-stroke: 0.28px currentColor;
 }
+
+/* ==========================================================================
+   r36: Unified SVG copy icons & Lightbox v2 (click to zoom product screenshots)
+   ========================================================================== */
+.icon-copy { display: block; width: 15px; height: 15px; flex-shrink: 0; pointer-events: none; }
+
+.packages-install button[data-copy-command],
+.packages-install button.pkg-copy-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  padding: 0 !important;
+  border-radius: 6px !important;
+  background: #ffffff !important;
+  color: #24292f !important;
+  border: 1px solid #d8d6d1 !important;
+  cursor: pointer !important;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+}
+.packages-install button[data-copy-command]:hover {
+  background: #141413 !important;
+  color: #ffffff !important;
+  border-color: #141413 !important;
+}
+.packages-install button[data-copy-command].is-copied {
+  background: #141413 !important;
+  color: #ffffff !important;
+  border-color: #141413 !important;
+}
+
+body.packages-page .package-command button[data-copy-package],
+.package-command button.pkg-copy-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+  border-radius: 5px !important;
+  background: #ffffff !important;
+  color: #24292f !important;
+  border: 1px solid #dedcd8 !important;
+  cursor: pointer !important;
+}
+body.packages-page .package-command button[data-copy-package]:hover,
+.package-command button.pkg-copy-btn:hover {
+  background: #141413 !important;
+  color: #ffffff !important;
+  border-color: #141413 !important;
+}
+.package-command button.is-copied {
+  background: #141413 !important;
+  color: #ffffff !important;
+  border-color: #141413 !important;
+}
+
+.copy-button { display: inline-flex !important; align-items: center; gap: 6px; }
+.copy-button .icon-copy { width: 14px; height: 14px; }
+
+/* Zoomable screenshot affordance */
+main img.is-zoomable,
+.hero-showcase img.is-zoomable,
+.work-preview img.is-zoomable,
+.work-devices img.is-zoomable,
+.pair-screens a[data-image-preview],
+.package-screenshot-cover {
+  cursor: zoom-in !important;
+}
+
+/* Lightbox v2 overlay */
+html.lightbox-open, html.lightbox-open body { overflow: hidden !important; }
+
+.lightbox-v2[hidden] { display: none !important; }
+.lightbox-v2 {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 99999 !important;
+  background: rgba(16, 16, 17, 0.9) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #f5f4f3;
+  font-family: var(--font-sans, 'PlexSans', sans-serif);
+  user-select: none;
+}
+
+.lightbox-v2-topbar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+  min-height: 60px;
+  background: rgba(20, 20, 21, 0.86);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.lightbox-v2-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.lightbox-v2-counter {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.62);
+  flex-shrink: 0;
+}
+.lightbox-v2-caption {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.88);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lightbox-v2-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.lb-btn {
+  appearance: none;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f5f4f3 !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 6px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  padding: 0 10px !important;
+  font-size: 14px !important;
+  font-family: inherit !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-decoration: none !important;
+  transition: background 0.15s ease !important;
+}
+.lb-btn:hover { background: rgba(255, 255, 255, 0.2) !important; }
+.lb-btn-text { font-size: 12px !important; }
+.lb-close { font-size: 16px !important; margin-left: 6px; }
+.lb-zoom-pct {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.82);
+  min-width: 46px;
+  text-align: center;
+}
+
+.lightbox-v2-stage {
+  position: relative !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  touch-action: none;
+  cursor: default;
+}
+.lightbox-v2-stage.can-pan { cursor: grab; }
+.lightbox-v2-stage.is-dragging { cursor: grabbing !important; }
+
+.lightbox-v2-img {
+  display: block !important;
+  max-width: none !important;
+  max-height: none !important;
+  width: auto;
+  height: auto;
+  object-fit: contain !important;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+  transform-origin: center center;
+  will-change: transform;
+  user-select: none;
+  pointer-events: auto;
+  cursor: inherit;
+  filter: none !important;
+}
+.lightbox-v2-stage:not(.can-pan) .lightbox-v2-img { cursor: zoom-in; }
+
+.lb-nav {
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 4 !important;
+  width: 46px !important;
+  height: 56px !important;
+  border-radius: 8px !important;
+  background: rgba(20, 20, 21, 0.75) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  font-size: 30px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 0 4px 0 !important;
+}
+.lb-nav:hover { background: rgba(20, 20, 21, 0.96) !important; }
+.lb-nav-prev { left: 16px !important; }
+.lb-nav-next { right: 16px !important; }
+.lb-nav[hidden] { display: none !important; }
+
+.lightbox-v2-hint {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  padding: 8px 16px 12px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.56);
+  background: rgba(20, 20, 21, 0.72);
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .lightbox-v2-topbar { flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
+  .lightbox-v2-meta { width: 100%; flex-basis: 100%; }
+  .lightbox-v2-caption { font-size: 12px; }
+  .lb-btn { height: 36px !important; min-width: 36px !important; }
+  .lb-nav { width: 36px !important; height: 44px !important; font-size: 24px !important; background: rgba(20, 20, 21, 0.62) !important; }
+  .lb-nav-prev { left: 6px !important; }
+  .lb-nav-next { right: 6px !important; }
+  .lightbox-v2-hint { font-size: 11px; padding: 6px 8px 10px; }
+}

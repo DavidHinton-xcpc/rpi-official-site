@@ -326,3 +326,9 @@ body.packages-page:not(.submit-page) .packages-install-grid .command-label {
 body.packages-page:not(.submit-page) .packages-install-grid .packages-install {
   margin: 0 !important;
 }
+
+/* r36: Keep canonical lowercase type tokens (extension / package / skill) without uppercase transform */
+body.packages-page .package-type,
+.package-type {
+  text-transform: none !important;
+}

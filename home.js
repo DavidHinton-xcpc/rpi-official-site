@@ -36,18 +36,18 @@ function setupHeader() {
    Six entrances data (bilingual via home2.ent* keys in locales.json)
    -------------------------------------------------------------------------- */
 const ENTRANCES = [
-  { k: 1, shortKey: 'ent1Name', img: './images/entrances/ent1-tui.webp', kickerKey: 'ent1Kicker', enKey: 'ent1En', bodyKey: 'ent1Body', b1: 'ent1B1', b2: 'ent1B2', b3: 'ent1B3', cmdKey: 'ent1Cmd', linkKey: 'ent1Link', href: 'https://rpi-docs.bigfisharc.cn/rpi/guide.html', pos: { x: 50, y: 9 } },
-  { k: 2, shortKey: 'ent2Name', img: './images/entrances/hero-web-duo-s.webp', kickerKey: 'ent2Kicker', enKey: 'ent2En', bodyKey: 'ent2Body', b1: 'ent2B1', b2: 'ent2B2', b3: 'ent2B3', cmdKey: 'ent2Cmd', linkKey: 'ent2Link', href: './packages.html?type=extension', pos: { x: 86, y: 29 } },
-  { k: 3, shortKey: 'ent3Name', img: './images/entrances/ent3-workrpi-light-v2.webp', kickerKey: 'ent3Kicker', enKey: 'ent3En', bodyKey: 'ent3Body', b1: 'ent3B1', b2: 'ent3B2', b3: 'ent3B3', cmdKey: 'ent3Cmd', linkKey: 'ent3Link', href: './workrpi.html', pos: { x: 86, y: 71 } },
-  { k: 4, shortKey: 'ent4Name', img: './images/entrances/ent4-workrpi-devices-v2.webp', kickerKey: 'ent4Kicker', enKey: 'ent4En', bodyKey: 'ent4Body', b1: 'ent4B1', b2: 'ent4B2', b3: 'ent4B3', cmdKey: 'ent4Cmd', linkKey: 'ent4Link', href: './workrpi.html#mobile', pos: { x: 50, y: 91 } },
+  { k: 1, shortKey: 'ent1Name', img: './images/entrances/hero-tui-hd.webp', zoomImg: './images/entrances/tui-window-hd.png', kickerKey: 'ent1Kicker', enKey: 'ent1En', bodyKey: 'ent1Body', b1: 'ent1B1', b2: 'ent1B2', b3: 'ent1B3', cmdKey: 'ent1Cmd', linkKey: 'ent1Link', href: 'https://rpi-docs.bigfisharc.cn/rpi/guide.html', pos: { x: 50, y: 9 } },
+  { k: 2, shortKey: 'ent2Name', img: './images/entrances/hero-web-hd.webp', zoomImg: './images/entrances/web-desktop-hd.webp', kickerKey: 'ent2Kicker', enKey: 'ent2En', bodyKey: 'ent2Body', b1: 'ent2B1', b2: 'ent2B2', b3: 'ent2B3', cmdKey: 'ent2Cmd', linkKey: 'ent2Link', href: './packages.html?type=extension', pos: { x: 86, y: 29 } },
+  { k: 3, shortKey: 'ent3Name', img: './images/entrances/workrpi-desktop-hd.webp', zoomImg: './images/workrpi/workbench-zh-hd.webp', kickerKey: 'ent3Kicker', enKey: 'ent3En', bodyKey: 'ent3Body', b1: 'ent3B1', b2: 'ent3B2', b3: 'ent3B3', cmdKey: 'ent3Cmd', linkKey: 'ent3Link', href: './workrpi.html', pos: { x: 86, y: 71 } },
+  { k: 4, shortKey: 'ent4Name', img: './images/entrances/ent4-workrpi-devices-v2.webp', zoomImg: './images/entrances/ent4-workrpi-devices-v2.webp', kickerKey: 'ent4Kicker', enKey: 'ent4En', bodyKey: 'ent4Body', b1: 'ent4B1', b2: 'ent4B2', b3: 'ent4B3', cmdKey: 'ent4Cmd', linkKey: 'ent4Link', href: './workrpi.html#mobile', pos: { x: 50, y: 91 } },
   { k: 5, shortKey: 'ent5Name', img: './images/entrances/ent6-mcp.webp', kickerKey: 'ent5Kicker', enKey: 'ent5En', bodyKey: 'ent5Body', b1: 'ent5B1', b2: 'ent5B2', b3: 'ent5B3', cmdKey: 'ent5Cmd', linkKey: 'ent5Link', href: './packages.html?type=extension', pos: { x: 14, y: 71 } },
   { k: 6, shortKey: 'ent6Name', img: './images/entrances/ent7-sdk.webp', kickerKey: 'ent6Kicker', enKey: 'ent6En', bodyKey: 'ent6Body', b1: 'ent6B1', b2: 'ent6B2', b3: 'ent6B3', cmdKey: 'ent6Cmd', linkKey: 'ent6Link', href: 'https://rpi-docs.bigfisharc.cn/rpi/sdk.html', pos: { x: 14, y: 29 } },
 ];
 
 const HERO_ITEMS = [
-  { labelZh: 'WorkrPi', labelEn: 'WorkrPi', title: 'WorkrPi · desktop + mobile app', img: './images/entrances/hero-workrpi-duo-s.webp', cmd: 'WorkrPi v0.1.93 · desktop & Android', link: './workrpi.html', phone: false },
-  { labelZh: '浏览器 Web', labelEn: 'Browser (rpi-web)', title: 'rpi-web · desktop + mobile browser', img: './images/entrances/hero-web-duo-s.webp', cmd: 'rpi install rpi-web', link: './packages.html?type=extension', phone: false },
-  { labelZh: '终端 TUI', labelEn: 'Terminal', title: 'rpi · terminal', img: './images/entrances/hero-tui-s.webp', cmd: 'rpi', link: '#entrances', phone: false },
+  { labelZh: 'WorkrPi', labelEn: 'WorkrPi', title: 'WorkrPi · desktop + mobile app', img: './images/entrances/hero-workrpi-hd.webp', zoomImg: './images/entrances/hero-workrpi-hd.webp', cmd: 'WorkrPi v0.1.93 · desktop & Android', link: './workrpi.html', phone: false },
+  { labelZh: '浏览器 Web', labelEn: 'Browser (rpi-web)', title: 'rpi-web · desktop + mobile browser', img: './images/entrances/hero-web-hd.webp', zoomImg: './images/entrances/hero-web-hd.webp', cmd: 'rpi install rpi-web', link: './packages.html?type=extension', phone: false },
+  { labelZh: '终端 TUI', labelEn: 'Terminal', title: 'rpi · terminal', img: './images/entrances/hero-tui-hd.webp', zoomImg: './images/entrances/tui-window-hd.png', cmd: 'rpi', link: '#entrances', phone: false },
 ];
 
 let activeEntrance = 0;
@@ -70,11 +70,9 @@ function renderEntrance(index) {
   if (img && item.img) {
     const nextSrc = item.img;
     img.alt = t(`home2.${item.shortKey}`);
+    img.dataset.zoomSrc = item.zoomImg || nextSrc;
     if (img.getAttribute('src') !== nextSrc) {
-      const pre = new Image();
-      pre.onload = () => { if (activeEntrance === index) img.src = nextSrc; };
-      pre.onerror = () => { if (activeEntrance === index) img.src = nextSrc; };
-      pre.src = nextSrc;
+      img.src = nextSrc;
     }
   }
 
@@ -177,12 +175,9 @@ function selectHero(index) {
   if (img) {
     const nextSrc = item.img;
     img.alt = item.title;
+    img.dataset.zoomSrc = item.zoomImg || nextSrc;
     if (img.getAttribute('src') !== nextSrc) {
-      // Only swap src once the new image is ready; never hide the currently visible image
-      const pre = new Image();
-      pre.onload = () => { if (activeHero === index) img.src = nextSrc; };
-      pre.onerror = () => { if (activeHero === index) img.src = nextSrc; };
-      pre.src = nextSrc;
+      img.src = nextSrc;
     }
   }
   if (media) media.classList.toggle('is-phone', item.phone);
@@ -414,11 +409,46 @@ async function loadLivePackageCount() {
 /* --------------------------------------------------------------------------
    Copy buttons
    -------------------------------------------------------------------------- */
-function copyText(text) {
-  navigator.clipboard?.writeText(text).then(
-    () => showToast(t('home2.toastCopied')),
-    () => showToast(t('home2.toastCopyFail')),
-  );
+const COPY_ICON_HTML = '<svg class="icon-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+const CHECK_ICON_HTML = '<svg class="icon-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"></path></svg>';
+
+function flashCopyButton(btn) {
+  if (!btn) return;
+  btn.classList.add('is-copied');
+  const hadText = btn.textContent.trim().length > 0 && btn.querySelector('span');
+  if (hadText) {
+    // Keep label, only swap icon part at end
+    const svg = btn.querySelector('svg.icon-copy');
+    if (svg) svg.outerHTML = CHECK_ICON_HTML;
+  } else {
+    btn.innerHTML = CHECK_ICON_HTML;
+  }
+  clearTimeout(btn._flashTimer);
+  btn._flashTimer = setTimeout(() => {
+    btn.classList.remove('is-copied');
+    const svg = btn.querySelector('svg.icon-check');
+    if (svg) svg.outerHTML = COPY_ICON_HTML;
+  }, 1600);
+}
+
+async function copyText(text, btn) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;left:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    flashCopyButton(btn);
+    showToast(t('home2.toastCopied'));
+  } catch {
+    showToast(t('home2.toastCopyFail'));
+  }
 }
 
 function bootHomeUi() {
@@ -436,9 +466,9 @@ function bootHomeUi() {
 function bindHomeActions() {
   if (bindHomeActions.bound) return;
   bindHomeActions.bound = true;
-  $('[data-copy-code]')?.addEventListener('click', () => copyText(CODE_EXAMPLES[activeCode].code));
-  $('[data-copy-install]')?.addEventListener('click', () => copyText(INSTALL_COMMANDS[activeInstall].cmd));
-  $('[data-copy-next]')?.addEventListener('click', () => copyText('rpi auth login && rpi'));
+  $$('[data-copy-code]').forEach((btn) => btn.addEventListener('click', () => copyText(CODE_EXAMPLES[activeCode].code, btn)));
+  $$('[data-copy-install]').forEach((btn) => btn.addEventListener('click', () => copyText(INSTALL_COMMANDS[activeInstall].cmd, btn)));
+  $$('[data-copy-next]').forEach((btn) => btn.addEventListener('click', () => copyText('rpi auth login && rpi', btn)));
   $$('[data-install]').forEach((btn) => btn.addEventListener('click', () => {
     activeInstall = btn.dataset.install;
     renderInstall();
@@ -446,23 +476,30 @@ function bindHomeActions() {
 }
 
 function syncHomeLabels() {
-  // Re-apply home2 strings from our embedded dictionary even before full locales.json arrives
-  const dict = EMBEDDED_HOME_DICT[getLocale()] || EMBEDDED_HOME_DICT.zh;
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const k = el.dataset.i18n;
-    if (k.startsWith('home2.') && dict[k] !== undefined && el.textContent !== dict[k]) el.textContent = dict[k];
+    if (k.startsWith('home2.')) {
+      const v = t(k);
+      if (v && v !== k && el.textContent !== v) el.textContent = v;
+    }
   });
   document.querySelectorAll('[data-i18n-html]').forEach((el) => {
     const k = el.dataset.i18nHtml;
-    if (k.startsWith('home2.') && dict[k] !== undefined) {
-      const next = dict[k].replaceAll('\n', '<br />');
-      const norm = (s) => String(s || '').replace(/<br\s*\/?>/gi, '<br>').replace(/\s+/g, ' ').trim();
+    if (k.startsWith('home2.')) {
+      const raw = t(k);
+      if (!raw || raw === k) return;
+      const next = raw.replaceAll('\n', '<br />');
+      const norm = (x) => String(x || '').replace(/<br\s*\/?>/gi, '<br>').replace(/\s+/g, ' ').trim();
       if (norm(el.innerHTML) !== norm(next)) el.innerHTML = next;
     }
   });
   $$('[data-entrance-tab]').forEach((btn, i) => {
+    const item = ENTRANCES[i];
     const nameEl = btn.querySelector('.et-name');
-    if (nameEl) nameEl.textContent = dict[`home2.${ENTRANCES[i].shortKey}`] || '';
+    if (nameEl && item) {
+      const v = t(`home2.${item.shortKey}`);
+      if (v && v !== `home2.${item.shortKey}`) nameEl.textContent = v;
+    }
   });
   renderEntrance(activeEntrance);
   renderHeroTabs();
