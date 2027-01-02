@@ -30,6 +30,12 @@
   }
 
   function resolveImageSrc(img) {
+    // Map legacy low-res WorkrPi hero previews to the 2x-retina crisp originals in the lightbox
+    const rawSrc0 = img.currentSrc || img.getAttribute('src') || '';
+    if (!img.dataset.zoomSrc && !img.dataset.hdSrc) {
+      if (/workbench-light\.webp$/.test(rawSrc0)) return new URL('./images/workrpi/workbench-zh-hd.webp', window.location.href).href;
+      if (/workbench-dark\.webp$/.test(rawSrc0)) return new URL('./images/workrpi/workbench-dark-hd.webp', window.location.href).href;
+    }
     // 1. Explicit high-res override from data-zoom-src or data-hd-src
     if (img.dataset.zoomSrc) return img.dataset.zoomSrc;
     if (img.dataset.hdSrc) return img.dataset.hdSrc;
