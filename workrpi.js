@@ -1,4 +1,4 @@
-import { hasUiKey, initI18n, onLocaleChange, t } from './i18n.js?v=zed-eng-r35';
+import { hasUiKey, initI18n, onLocaleChange, t } from './i18n.js?v=zed-eng-r36c';
 
 const preview = document.querySelector('[data-preview]');
 const links = document.querySelectorAll('[data-preview-link]');

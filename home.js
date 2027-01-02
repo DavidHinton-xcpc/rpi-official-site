@@ -1,4 +1,4 @@
-import { getLocale, initI18n, onLocaleChange, setEmbeddedHomeDictionary, t } from './i18n.js?v=zed-eng-r35';
+import { getLocale, initI18n, onLocaleChange, setEmbeddedHomeDictionary, t } from './i18n.js?v=zed-eng-r36c';
 
 const EMBEDDED_HOME_DICT = { zh: {}, en: {} }; // home2 strings are built into i18n.js BUILTIN_UI
 

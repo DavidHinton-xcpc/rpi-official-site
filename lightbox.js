@@ -408,10 +408,14 @@
     stage.classList.toggle('can-pan', dispW > stage.clientWidth * 0.92 || dispH > stage.clientHeight * 0.92);
   }
 
+  let loadToken = 0;
   function renderCurrent() {
     const img = state.images[state.index];
     if (!img) return;
-    const src = resolveImageSrc(img);
+    const hiResSrc = resolveImageSrc(img);
+    // Fast preview src: the already-decoded image currently on screen (instant, zero network wait)
+    const quickSrc = (img.src && img.src !== hiResSrc && img.complete && img.naturalWidth > 0) ? img.src : hiResSrc;
+
     state.scale = 1;
     state.tx = 0;
     state.ty = 0;
@@ -420,15 +424,45 @@
     state.draggedMoved = false;
 
     imageEl.alt = img.alt || '';
-    // Use currentSrc if non-empty and matches, else src
-    imageEl.src = src;
+    const myToken = ++loadToken;
+
+    const applySrc = (src, nw, nh) => {
+      if (myToken !== loadToken) return; // stale load (user navigated away)
+      if (imageEl.getAttribute('src') !== src) imageEl.setAttribute('src', src);
+      state.naturalW = nw || imageEl.naturalWidth || state.naturalW;
+      state.naturalH = nh || imageEl.naturalHeight || state.naturalH;
+      fitToScreen();
+    };
+
     imageEl.onload = () => {
+      if (myToken !== loadToken) return;
       state.naturalW = imageEl.naturalWidth || state.naturalW;
       state.naturalH = imageEl.naturalHeight || state.naturalH;
       fitToScreen();
     };
-    // Immediately fit with known dimensions to avoid flash
-    if (state.naturalW && state.naturalH) fitToScreen();
+
+    // 1. Show immediately with instant preview (already in browser cache)
+    if (quickSrc !== hiResSrc) {
+      // Keep prior scale/fit until HD arrives, avoiding visual jump
+      if (imageEl.getAttribute('src') !== quickSrc) imageEl.setAttribute('src', quickSrc);
+      fitToScreen();
+      // 2. Load crisp high-resolution original in background and swap smoothly once ready
+      const pre = new Image();
+      pre.onload = () => {
+        if (myToken !== loadToken) return;
+        applySrc(pre.src || hiResSrc, pre.naturalWidth, pre.naturalHeight);
+      };
+      pre.src = hiResSrc;
+    } else {
+      if (imageEl.getAttribute('src') !== hiResSrc) imageEl.setAttribute('src', hiResSrc);
+      if (imageEl.complete && imageEl.naturalWidth > 0) {
+        state.naturalW = imageEl.naturalWidth;
+        state.naturalH = imageEl.naturalHeight;
+        fitToScreen();
+      } else if (state.naturalW && state.naturalH) {
+        fitToScreen();
+      }
+    }
 
     const L = labels();
     captionEl.textContent = img.alt || '';
@@ -436,7 +470,7 @@
     prevBtn.hidden = state.images.length <= 1;
     nextBtn.hidden = state.images.length <= 1;
     const orig = overlay.querySelector('.lb-open-orig');
-    orig.href = src;
+    orig.href = hiResSrc;
     orig.textContent = L.original;
   }
 

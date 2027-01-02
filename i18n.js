@@ -210,12 +210,23 @@ export function initI18n() {
       if (button.dataset.i18nBound) return;
       button.dataset.i18nBound = 'true';
       button.addEventListener('click', () => {
+        const t0 = performance.now();
         locale = locale === 'en' ? 'zh' : 'en';
         persistLocale(locale);
-        applyUi();
-        syncLocaleLinks();
-        listeners.forEach((listener) => listener(locale));
-        if (!fullDictLoaded) loadFullDictionary();
+        applyUi(); // synchronous text translation -> painted in the very next frame
+        window.__i18nLastSwitchMs = performance.now() - t0;
+        // Defer non-critical DOM re-layout & link query param updates so the switch paints immediately (<16ms work)
+        const afterPaint = () => {
+          syncLocaleLinks();
+          listeners.forEach((listener) => listener(locale));
+        };
+        if (window.requestAnimationFrame) window.requestAnimationFrame(() => window.setTimeout(afterPaint, 0));
+        else window.setTimeout(afterPaint, 0);
+        if (!fullDictLoaded && locale === 'en') {
+          const runDict = () => loadFullDictionary();
+          if (window.requestIdleCallback) window.requestIdleCallback(runDict, { timeout: 1500 });
+          else window.setTimeout(runDict, 500);
+        }
       });
     });
   }
