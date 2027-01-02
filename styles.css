@@ -3394,7 +3394,7 @@ html::before {
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
-  overflow: hidden !important;
+  overflow: visible !important;
   pointer-events: none !important;
   z-index: 0 !important;
   background: none !important;
@@ -3648,7 +3648,7 @@ main > .divider-line,
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
-  overflow: hidden !important;
+  overflow: visible !important;
   pointer-events: none !important;
   z-index: 0 !important;
   background: none !important;
@@ -3689,4 +3689,12 @@ body.gear-mask-active {
 }
 @media (min-width: 768px) {
   #gear-background-layer .bg-gear-m { display: none !important; }
+}
+
+
+/* r33: Unclipped full gear rendering — every tooth & outer rim is always drawn in full */
+#gear-background-layer,
+#gear-background-layer svg.bg-gear,
+#gear-background-layer svg.bg-gear .bg-gear-viewport {
+  overflow: visible !important;
 }

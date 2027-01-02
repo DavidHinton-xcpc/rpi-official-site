@@ -90,13 +90,13 @@
   // Side corridors softened (max 0.56, min tier unchanged at 0.26).
   // Center ornament gears sit near centerCap (0.22 max unchanged) so cutout patterns read richer in text band.
   var ALPHA = {
-    centerUniform: 0.13, // Center text band: EVERY gear renders whole at this uniform faint value (never cut into fragments)
-    centerCap: 0.14,     // Center never exceeds ~0.14
-    mobileCenter: 0.11,  // Narrow mobile screen keeps faint complete wheels at 0.11
-    sideHigh: 0.44,      // Deepest side tier: lightened from 0.60 (~-27% alpha, clearly softer)
-    sideMid: 0.36,       // Mid side tier
-    sideLow: 0.33,       // Lower-mid tier
-    sideGhost: 0.30,     // Lightest side tier: darkened from 0.26 (+15% alpha -> less extreme gap)
+    centerUniform: 0.2,  // Center text band: EVERY gear renders whole & clearly at 0.20
+    centerCap: 0.2,
+    mobileCenter: 0.16,  // Mobile center uniform opacity 0.16
+    sideHigh: 0.37,      // Deepest side tier lightened further: 0.39 -> 0.37
+    sideMid: 0.32,       // Mid side tier: 0.33 -> 0.32
+    sideLow: 0.3,        // Lower-mid tier
+    sideGhost: 0.27,     // Lightest side tier: 0.28 -> 0.27
   };
 
   var layer = doc.getElementById('gear-background-layer');
@@ -372,7 +372,10 @@
     var ns = 'http://www.w3.org/2000/svg';
     for (var f = 0; f < fresh.length; f++) {
       var m = fresh[f];
-      var R = m.r + 8;
+      var targetR = m.r;
+      var tr = (L.trueR && L.trueR[m.ti]) ? L.trueR[m.ti] : targetR;
+      var sc = Math.round((targetR / tr) * 10000) / 10000;
+      var R = targetR + 10;
       var svg = doc.createElementNS(ns, 'svg');
       svg.setAttribute('class', 'bg-gear');
       svg.setAttribute('data-gear', '1');
@@ -383,10 +386,14 @@
       svg.setAttribute('aria-hidden', 'true');
       svg.style.left = (m.cx - R).toFixed(1) + 'px';
       svg.style.top = (m.cy - R).toFixed(1) + 'px';
+      svg.style.overflow = 'visible';
+      var grp = doc.createElementNS(ns, 'g');
+      grp.setAttribute('transform', 'scale(' + sc + ')');
       var use = doc.createElementNS(ns, 'use');
       use.setAttribute('href', '#gg' + m.ti);
       use.setAttribute('transform', 'rotate(' + m.rot + ')');
-      svg.appendChild(use);
+      grp.appendChild(use);
+      svg.appendChild(grp);
       var rec = { el: svg, cx: m.cx, cy: m.cy, r: m.r, intrinsic: m.intrinsic, kind: m.kind };
       var op = computeOpacity(rec, prioB, bodyB, span.left, span.right);
       svg.style.opacity = String(op);
