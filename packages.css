@@ -310,3 +310,19 @@ body.packages-page:not(.submit-page) .packages-install code {
 body.packages-page:not(.submit-page) .packages-install .command-prompt {
   color: #5b5954 !important;
 }
+
+/* Fix hero install card labels touching the left border on mobile:
+   clean outer card padding + label aligned with the "$" prompt inside the command row. */
+body.packages-page:not(.submit-page) .packages-install-grid > div {
+  padding: 14px 12px 12px !important;
+  display: block !important;
+}
+body.packages-page:not(.submit-page) .packages-install-grid .command-label {
+  margin: 0 0 10px !important;
+  padding: 0 0 0 17px !important;
+  line-height: 1.4 !important;
+  display: block !important;
+}
+body.packages-page:not(.submit-page) .packages-install-grid .packages-install {
+  margin: 0 !important;
+}

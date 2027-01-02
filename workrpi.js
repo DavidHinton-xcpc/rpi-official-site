@@ -44,6 +44,7 @@ setupImagePreview();
 
 function setupPairingDemo() {
   const demo = document.querySelector('[data-pair-demo]');
+  if (!demo) return;
   const stage = demo.querySelector('.pair-stage');
   const steps = [...demo.querySelectorAll('[data-pair-step]')];
   const caption = demo.querySelector('[data-pair-caption]');
@@ -51,57 +52,117 @@ function setupPairingDemo() {
   const screens = demo.querySelectorAll('[data-pair-screen]');
   const path = demo.querySelector('[data-pair-path]');
   const device = demo.querySelector('[data-pair-device]');
-  const paths = ['work.pairScanPath', 'work.pairConfirmPath', 'work.pairLanPath', 'work.pairRoamPath'];
+  if (!stage || !steps.length) return;
+
+  const pathKeys = ['work.pairScanPath', 'work.pairConfirmPath', 'work.pairLanPath', 'work.pairRoamPath'];
+  const pathFallback = {
+    zh: ['扫码', '核对地址', 'Wi-Fi 直连', 'EasyTier · NAT 穿透'],
+    en: ['Scan QR code', 'Verify address', 'Direct Wi-Fi', 'EasyTier · NAT traversal'],
+  };
+  const getLocaleSafe = () => (document.documentElement.lang || 'zh').toLowerCase().startsWith('en') ? 'en' : 'zh';
+  const translate = (key, fallback = '') => (hasUiKey(key) ? t(key) : (fallback || key));
+
+  // Preload every frame immediately so switching steps never shows a blank frame on mobile networks.
+  demo.querySelectorAll('img.pair-capture').forEach((img) => {
+    const pre = new Image();
+    pre.src = img.getAttribute('src');
+  });
+
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let paused = motion.matches;
   let inView = false;
+  let currentIndex = Math.max(0, steps.findIndex((s) => s.dataset.pairStep === (demo.dataset.step || '1')));
+  if (currentIndex < 0) currentIndex = 0;
   let timer;
 
   function showStep(index) {
-    const current = steps[index].dataset.pairStep;
+    currentIndex = Math.max(0, Math.min(steps.length - 1, index));
+    const step = steps[currentIndex];
+    const current = step.dataset.pairStep;
     demo.dataset.step = current;
+
     screens.forEach((screen) => {
+      let activeSrc = '';
       screen.querySelectorAll('[data-frames]').forEach((image) => {
         const visible = image.dataset.frames.split(' ').includes(current);
         image.setAttribute('aria-hidden', String(!visible));
-        if (visible) screen.href = image.src;
+        if (visible) activeSrc = image.getAttribute('src');
       });
+      if (activeSrc) screen.href = activeSrc;
     });
-    path.dataset.i18n = paths[index];
-    if (hasUiKey(paths[index])) path.textContent = t(paths[index]);
+
+    const lang = getLocaleSafe();
+    path.dataset.i18n = pathKeys[currentIndex] || pathKeys[0];
+    path.textContent = translate(path.dataset.i18n, (pathFallback[lang] || pathFallback.zh)[currentIndex] || '');
     device.textContent = current === '4' ? '4G / 5G' : 'Android';
-    steps.forEach((step, i) => step.setAttribute('aria-pressed', String(i === index)));
-    const title = steps[index].querySelector('strong');
-    caption.dataset.i18n = title.dataset.i18n;
-    caption.textContent = title.textContent;
-    if (hasUiKey(caption.dataset.i18n)) caption.textContent = t(caption.dataset.i18n);
-    demo.querySelector('[data-pair-count]').textContent = `0${index + 1} / 0${steps.length}`;
+
+    steps.forEach((btn, i) => {
+      btn.setAttribute('aria-pressed', String(i === currentIndex));
+      btn.classList.toggle('is-active', i === currentIndex);
+    });
+
+    const title = step.querySelector('strong');
+    if (title) {
+      caption.dataset.i18n = title.dataset.i18n || '';
+      caption.textContent = translate(title.dataset.i18n, title.textContent);
+    }
+    const count = demo.querySelector('[data-pair-count]');
+    if (count) {
+      const n = currentIndex + 1;
+      count.textContent = `0${n} / 0${steps.length}`;
+    }
   }
 
   function updatePlayback() {
     window.clearInterval(timer);
     const playing = inView && !paused && !document.hidden;
     demo.classList.toggle('is-playing', playing);
-    const label = play.querySelector('span');
-    label.dataset.i18n = paused ? 'work.pairPlay' : 'work.pairPause';
-    if (hasUiKey(label.dataset.i18n)) label.textContent = t(label.dataset.i18n);
+    if (play) {
+      const label = play.querySelector('span');
+      label.dataset.i18n = paused ? 'work.pairPlay' : 'work.pairPause';
+      label.textContent = translate(label.dataset.i18n, paused ? '播放演示' : '暂停演示');
+    }
     if (playing) {
-      timer = window.setInterval(() => showStep(Number(demo.dataset.step) % steps.length), 4500);
+      timer = window.setInterval(() => showStep((currentIndex + 1) % steps.length), 4500);
     }
   }
 
-  steps.forEach((step, index) => step.addEventListener('click', () => {
-    paused = true;
-    showStep(index);
-    updatePlayback();
-    if (stage.getBoundingClientRect().bottom < 100) {
-      stage.scrollIntoView({ block: 'nearest' });
-    }
-  }));
-  play.addEventListener('click', () => {
-    paused = !paused;
-    updatePlayback();
+  function scrollStageIntoView() {
+    // Always bring the demo stage to the top (below sticky header) when a step is tapped on narrow screens,
+    // or when the stage is partly/fully out of view.
+    const isNarrow = window.innerWidth <= 1024;
+    const rect = stage.getBoundingClientRect();
+    const header = document.querySelector('.topbar');
+    const headerH = header ? header.getBoundingClientRect().height : 68;
+    const marginTop = headerH + 14;
+    if (!isNarrow && rect.top >= headerH && rect.bottom <= window.innerHeight) return;
+
+    const targetY = Math.max(0, window.scrollY + rect.top - marginTop);
+    window.scrollTo({
+      top: targetY,
+      behavior: motion.matches ? 'auto' : 'smooth',
+    });
+  }
+
+  steps.forEach((step, index) => {
+    step.addEventListener('click', (event) => {
+      event.preventDefault();
+      // Pause auto-advance so the user's chosen step never gets overwritten by the 4.5s timer.
+      paused = true;
+      showStep(index);
+      updatePlayback();
+      scrollStageIntoView();
+    });
   });
+
+  if (play) {
+    play.hidden = false;
+    play.addEventListener('click', () => {
+      paused = !paused;
+      updatePlayback();
+    });
+  }
+
   motion.addEventListener('change', () => {
     if (motion.matches) {
       paused = true;
@@ -112,9 +173,18 @@ function setupPairingDemo() {
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
     updatePlayback();
-  }).observe(stage);
-  play.hidden = false;
+  }, { threshold: 0.15 }).observe(stage);
+
+  // Re-translate visible dynamic labels on language change while keeping the user's selected step index.
+  onLocaleChange(() => {
+    showStep(currentIndex);
+    updatePlayback();
+  });
+
+  // Do NOT gate interactive click handlers behind locales.json network fetches.
+  initI18n().catch(() => {});
+  showStep(currentIndex);
   updatePlayback();
 }
 
-initI18n().then(setupPairingDemo).catch((error) => console.error('WorkrPi setup failed', error));
+setupPairingDemo();
