@@ -145,11 +145,11 @@
   const TARGET_SELECTORS = [
     '.work-nav a',
     '.hero > .hero-eyebrow-row',
-    '.hero > .hero-title-rules',
     '.hero > .hero-lede',
     '.hero > .hero-meta',
     '.benchmark-note',
-    'main .section-heading',
+    'main .section-heading .eyebrow',
+    'main .section-heading p',
     'main .catalog-heading',
     'main .crate-note',
     'main .performance-intro',
@@ -162,30 +162,22 @@
     'main .submission-note',
     'main .plugin-detail-status',
     '.work-hero .work-copy > .work-status',
-    '.work-hero .work-copy > h1',
-    '.work-hero .work-copy > .work-headline',
     '.work-hero .work-copy > .work-lede',
     '.work-hero .work-copy > .work-platforms',
     '.work-mobile-copy',
     '.work-devices figcaption',
     '.pair-intro',
     '.work-roam-note',
-    'main .work-start > h2',
     '.packages-hero > .eyebrow',
-    '.packages-hero > h1',
     '.packages-hero > p',
     '.packages-install-note',
     '.compare-hero > .eyebrow',
-    '.compare-hero > h1',
     '.compare-hero > p',
     '.docs-hero > .eyebrow',
-    '.docs-hero > h1',
     '.docs-hero > p',
     '.guide-hero > .eyebrow',
-    '.guide-hero > h1',
     '.guide-hero > p',
     '.blog-hero > .eyebrow',
-    '.blog-hero > h1',
     '.blog-hero > p',
     'main .catalog-meta',
     'main #catalog-tag-label',
@@ -350,6 +342,61 @@
     mCtx.fillRect(contentRight * S, 0, (vw - contentRight) * S + 2, mh);
     mCtx.globalCompositeOperation = 'lighten';
     mCtx.globalCompositeOperation = 'source-over';
+
+    // Soft pass for headings: gears remain visible behind titles at gentle watermark level (never 0)
+    const headingEls = document.querySelectorAll(
+      '.work-hero h1, .work-headline, main .section-heading h2, .packages-hero h1, .catalog-heading h2, .compare-hero h1, .docs-hero h1, .guide-hero h1, .blog-hero h1, main .work-start > h2, .pair-intro h2, .work-mobile-copy h2'
+    );
+    headingEls.forEach((el) => {
+      if (el.closest('[hidden]')) return;
+      const r = el.getBoundingClientRect();
+      if (r.width < 12 || r.height < 8 || getComputedStyle(el).display === 'none') return;
+      const w = r.width, h = r.height;
+      const cx = r.left + w / 2;
+      const cy = r.top + window.scrollY + h / 2;
+      const rx = Math.min(w * 0.5 + 18, vw * 0.45);
+      const ry = h * 0.5 + 14;
+      mCtx.save();
+      mCtx.translate(cx * S, cy * S);
+      mCtx.scale(rx * S, ry * S);
+      mCtx.globalCompositeOperation = 'source-over';
+      const g = mCtx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      g.addColorStop(0, 'rgb(140,140,140)');
+      g.addColorStop(0.64, 'rgb(140,140,140)');
+      g.addColorStop(0.86, 'rgb(206,206,206)');
+      g.addColorStop(1, 'rgb(255,255,255)');
+      mCtx.fillStyle = g;
+      mCtx.beginPath();
+      mCtx.arc(0, 0, 1, 0, Math.PI * 2);
+      mCtx.fill();
+      mCtx.restore();
+    });
+
+    // Hero main title: dedicated circular/elliptical aperture centered on the H1 line so the focal gear
+    // behind it reads evenly as a soft watermark (~0.27 opacity), with surrounding gears crisp (alpha 1.0).
+    const heroTitle = document.querySelector('.hero > .hero-title-rules');
+    if (heroTitle) {
+      const hr = heroTitle.getBoundingClientRect();
+      const h1 = heroTitle.querySelector('h1');
+      const tr = h1 ? h1.getBoundingClientRect() : hr;
+      const cy = tr.top + window.scrollY + tr.height / 2;
+      const rx = Math.max(170, Math.min(tr.width * 0.52, 340));
+      const ry = Math.max(76, tr.height * 1.05);
+      mCtx.save();
+      mCtx.globalCompositeOperation = 'source-over';
+      mCtx.translate((hr.left + hr.width / 2) * S, cy * S);
+      mCtx.scale(rx * S, ry * S);
+      const g = mCtx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      g.addColorStop(0, 'rgb(70,70,70)');
+      g.addColorStop(0.58, 'rgb(70,70,70)');
+      g.addColorStop(0.82, 'rgb(150,150,150)');
+      g.addColorStop(1, 'rgb(255,255,255)');
+      mCtx.fillStyle = g;
+      mCtx.beginPath();
+      mCtx.arc(0, 0, 1, 0, Math.PI * 2);
+      mCtx.fill();
+      mCtx.restore();
+    }
 
     // Convert luminance to alpha by encoding gray into alpha channel via 'luminosity'? No: use getImageData (tiny 390/4 x 5000/4 = 125k pixels -> <1ms)
     const img = mCtx.getImageData(0, 0, mw, mh);
