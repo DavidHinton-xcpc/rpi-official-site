@@ -339,14 +339,14 @@
     });
 
     window.addEventListener('resize', () => {
-      if (overlay && !overlay.hidden) fitToScreen();
+      if (overlay && !overlay.hidden) fitToScreen(true);
     });
 
     void origLink;
     return overlay;
   }
 
-  function fitToScreen() {
+  function fitToScreen(preserveView) {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const maxW = vw * 0.9;
@@ -355,15 +355,22 @@
     const nh = state.naturalH || imageEl.naturalHeight || 800;
     // Fit to viewport, but never shrink tiny icons; allow fit down
     const fit = Math.min(maxW / nw, maxH / nh, 1);
-    // Store fit as actual rendered width/height and use CSS transform scale = multiplier
+    const prevFitW = state.fitW || 0, prevFitH = state.fitH || 0;
     state.fitW = nw * fit;
     state.fitH = nh * fit;
     imageEl.style.width = `${Math.round(state.fitW)}px`;
     imageEl.style.height = `${Math.round(state.fitH)}px`;
     state.baseScale = fit;
-    state.scale = 1;
-    state.tx = 0;
-    state.ty = 0;
+    if (preserveView && prevFitW > 0) {
+      // Keep the user's current zoom multiplier & pan (adjust pan proportionally if rendered size changed)
+      const ratio = state.fitW / prevFitW;
+      state.tx *= ratio;
+      state.ty *= ratio;
+    } else {
+      state.scale = 1;
+      state.tx = 0;
+      state.ty = 0;
+    }
     applyTransform();
   }
 
@@ -424,9 +431,10 @@
     state.draggedMoved = false;
 
     imageEl.alt = img.alt || '';
+    imageEl.removeAttribute('data-laid-out');
     const myToken = ++loadToken;
 
-    const applySrc = (src, nw, nh) => {
+    const applySrc = (src, nw, nh, preserveView) => {
       if (myToken !== loadToken) return; // stale load (user navigated away)
       if (imageEl.getAttribute('src') !== src) imageEl.setAttribute('src', src);
       state.naturalW = nw || imageEl.naturalWidth || state.naturalW;
@@ -436,21 +444,26 @@
 
     imageEl.onload = () => {
       if (myToken !== loadToken) return;
-      state.naturalW = imageEl.naturalWidth || state.naturalW;
-      state.naturalH = imageEl.naturalHeight || state.naturalH;
-      fitToScreen();
+      // Only update intrinsic dimensions if we have not laid out this image yet; never clobber manual zoom.
+      if (!imageEl.getAttribute('data-laid-out')) {
+        state.naturalW = imageEl.naturalWidth || state.naturalW;
+        state.naturalH = imageEl.naturalHeight || state.naturalH;
+        fitToScreen(false);
+        imageEl.setAttribute('data-laid-out', '1');
+      }
     };
 
     // 1. Show immediately with instant preview (already in browser cache)
     if (quickSrc !== hiResSrc) {
       // Keep prior scale/fit until HD arrives, avoiding visual jump
       if (imageEl.getAttribute('src') !== quickSrc) imageEl.setAttribute('src', quickSrc);
-      fitToScreen();
+      fitToScreen(false);
+      imageEl.setAttribute('data-laid-out', '1');
       // 2. Load crisp high-resolution original in background and swap smoothly once ready
       const pre = new Image();
       pre.onload = () => {
         if (myToken !== loadToken) return;
-        applySrc(pre.src || hiResSrc, pre.naturalWidth, pre.naturalHeight);
+        applySrc(pre.src || hiResSrc, pre.naturalWidth, pre.naturalHeight, true);
       };
       pre.src = hiResSrc;
     } else {
@@ -458,9 +471,11 @@
       if (imageEl.complete && imageEl.naturalWidth > 0) {
         state.naturalW = imageEl.naturalWidth;
         state.naturalH = imageEl.naturalHeight;
-        fitToScreen();
+        fitToScreen(false);
+        imageEl.setAttribute('data-laid-out', '1');
       } else if (state.naturalW && state.naturalH) {
-        fitToScreen();
+        fitToScreen(false);
+        imageEl.setAttribute('data-laid-out', '1');
       }
     }
 

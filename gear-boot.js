@@ -405,7 +405,7 @@ function computeGearField(opts) {
         if (!titleOk(xOuter, yO, rO, true) || collides(xOuter, yO, rO, 1.05)) continue;
         var biO = lBand.length ? lBand[io % lBand.length][0] : cList[io % cLen][0];
         bumpTitles(xOuter, yO, rO);
-        fresh.push(pushG({ ti: biO, cx: xOuter, cy: yO, r: rO, rot: (io * 37 + s * 61) % 360, kind: 'side', intrinsic: 0.95 }));
+        fresh.push(pushG({ ti: biO, cx: xOuter, cy: yO, r: rO, rot: (io * 37 + s * 61) % 360, kind: 'side', intrinsic: (ii % 2 === 0 ? 0.36 : 0.95) }));
       }
       // Inner lane: small gears (+5%, r~49..54) every 250px offset so they interleave with outer big gears without touching
       for (var yI = 170 + s * 50, ii = 0; yI < opts.footerTop - 30; yI += 330, ii++) {
@@ -545,6 +545,7 @@ function computeGearField(opts) {
   return fresh;
 }
 /* GEAR_CORE_END */
+
 
 
 
