@@ -90,15 +90,13 @@
   // Side corridors softened (max 0.56, min tier unchanged at 0.26).
   // Center ornament gears sit near centerCap (0.22 max unchanged) so cutout patterns read richer in text band.
   var ALPHA = {
-    headingHit: 0.028, // unchanged minimum for heading-touching gears
-    bodyHit: 0.04,     // unchanged minimum for body-touching gears
-    sideHigh: 0.6,     // reduced ~10-12% from 0.68 so side corridors are lighter (not too heavy)
-    sideMid: 0.37,     // reduced from 0.42
-    sideLow: 0.28,     // reduced from 0.30
-    sideGhost: 0.26,   // UNCHANGED side minimum opacity tier (0.26)
-    centerMax: 0.22,   // UNCHANGED center maximum opacity cap (0.22)
-    centerA: 0.22,     // rich visible tier (max allowed)
-    centerB: 0.2,      // secondary visible tier
+    centerUniform: 0.13, // Center text band: EVERY gear renders whole at this uniform faint value (never cut into fragments)
+    centerCap: 0.14,     // Center never exceeds ~0.14
+    mobileCenter: 0.11,  // Narrow mobile screen keeps faint complete wheels at 0.11
+    sideHigh: 0.44,      // Deepest side tier: lightened from 0.60 (~-27% alpha, clearly softer)
+    sideMid: 0.36,       // Mid side tier
+    sideLow: 0.33,       // Lower-mid tier
+    sideGhost: 0.30,     // Lightest side tier: darkened from 0.26 (+15% alpha -> less extreme gap)
   };
 
   var layer = doc.getElementById('gear-background-layer');
@@ -131,7 +129,8 @@
       var vb = (el.getAttribute('viewBox') || '0 0 100 100').split(' ').map(Number);
       var rad = (vb[2] || 100) / 2 - 8;
       var op = parseFloat(el.style.opacity || '0.2');
-      nodes.push({ el: el, cx: cx, cy: cy, r: rad, intrinsic: op >= 0.45 ? 0.95 : 0.5, kind: el.dataset.kind || 'center', applied: op, prerendered: true });
+      var intr = parseFloat(el.getAttribute('data-intr') || (op >= 0.4 ? '0.95' : '0.3'));
+      nodes.push({ el: el, cx: cx, cy: cy, r: rad, intrinsic: intr, kind: el.dataset.kind || 'center', applied: op, prerendered: true });
       placedPoints.push({ cx: cx, cy: cy, r: rad, pre: true });
     }
     layer.style.height = Math.max(root.scrollHeight, window.innerHeight) + 'px';
@@ -245,22 +244,22 @@
   }
 
   function computeOpacity(g, prioB, bodyB, left, right) {
-    var nearP = nearestRects(prioB, g.cy);
-    for (var k = 0; k < nearP.length; k++) {
-      if (circleHitsRect(g.cx, g.cy, g.r, nearP[k], 18, 10)) return ALPHA.headingHit;
+    // Determine whether the gear belongs to the central column (not side corridor)
+    var cx = g.cx;
+    // A gear belongs to the side corridor if its class/placement is side AND it is not deep inside the central text column.
+    // Use a stable band boundary anchored to viewport center so prerendered & live values agree across font loads.
+    var vw = window.innerWidth || 1440;
+    var inCenterColumn = (cx > vw * 0.18 && cx < vw * 0.82);
+    if (g.kind === 'center' || (g.kind !== 'side' && inCenterColumn)) {
+      // Whole-gear, continuous faint rendering so circles never break apart around text lines
+      if (window.innerWidth < 768) return ALPHA.mobileCenter;
+      return ALPHA.centerUniform;
     }
-    var nearB = nearestRects(bodyB, g.cy);
-    for (var j = 0; j < nearB.length; j++) {
-      if (circleHitsRect(g.cx, g.cy, g.r, nearB[j], 14, 8)) return ALPHA.bodyHit;
-    }
-    if (g.kind === 'side') {
-      var a = sideBase(g.intrinsic);
-      if (g.cx > left + 8 && g.cx < right - 8) a = Math.min(a, ALPHA.centerMax);
-      return a;
-    }
-    // Center ornament gear: never touches ink here -> show cutout pattern at near-cap opacity (0.20–0.22)
-    var c = g.intrinsic >= 0.85 ? ALPHA.centerA : ALPHA.centerB;
-    return Math.min(ALPHA.centerMax, c);
+    // Side corridor gear: compressed range [0.30 .. 0.44], overall lighter than previous [0.26 .. 0.60]
+    if (g.intrinsic >= 0.9) return ALPHA.sideHigh;
+    if (g.intrinsic >= 0.5) return ALPHA.sideMid;
+    if (g.intrinsic >= 0.4) return ALPHA.sideLow;
+    return ALPHA.sideGhost;
   }
 
   function ensureNodesUpTo(docH, vw) {
@@ -282,7 +281,15 @@
           cands.push({ ti: g[0], cx: rc + g[1], cy: ty + g[2], rot: g[3], r: g[4], intrinsic: g[5], kind: 'side' });
         });
       }
-      if (vw >= 768) {
+      if (vw < 768) {
+        for (var my = ty; my < ty + periodY; my += 175) {
+          var mRowIdx = Math.round(my / 175);
+          var sideX = (mRowIdx % 2 === 0) ? -56 : 60;
+          var cLen = L.centerBand ? L.centerBand.length : 1;
+          var mg = (L.centerBand && L.centerBand.length) ? L.centerBand[mRowIdx % cLen] : [0, 0, 0, 0, 40, 0.9];
+          cands.push({ ti: mg[0], cx: vw / 2 + sideX, cy: my + (mg[2] % 50), rot: (mRowIdx * 41) % 360, r: 34, intrinsic: 0.9, kind: 'center' });
+        }
+      } else if (vw >= 768) {
         var spanC = measureContentSpan(vw);
         // Use denser ornament candidate positions and shift them into text-free pockets
         (L.centerBand || []).forEach(function (g, gi) {
@@ -310,24 +317,7 @@
       if (p.cy < -p.r || p.cy > docH + p.r) continue;
       // For center ornament candidates, require the gear not to sit on text (so it shows its pattern!)
       // To avoid placing 9 copies of the same slot, cap density via vertical spacing check against accepted fresh center items.
-      if (p.kind === 'center') {
-        var hits = false;
-        for (var h1 = 0; h1 < prioRectsAll.length; h1++) {
-          var rp = prioRectsAll[h1];
-          var nx = Math.max(rp.left - 14, Math.min(p.cx, rp.right + 14));
-          var ny = Math.max(rp.top - 8, Math.min(p.cy, rp.bottom + 8));
-          if ((p.cx - nx) * (p.cx - nx) + (p.cy - ny) * (p.cy - ny) <= p.r * p.r) { hits = true; break; }
-        }
-        if (!hits) {
-          for (var h2 = 0; h2 < bodyRectsAll.length; h2++) {
-            var rb = bodyRectsAll[h2];
-            var nxb = Math.max(rb.left - 10, Math.min(p.cx, rb.right + 10));
-            var nyb = Math.max(rb.top - 6, Math.min(p.cy, rb.bottom + 6));
-            if ((p.cx - nxb) * (p.cx - nxb) + (p.cy - nyb) * (p.cy - nyb) <= p.r * p.r) { hits = true; break; }
-          }
-        }
-        if (hits) continue;
-      }
+      // Center ornaments render at uniform 0.13 regardless of text overlap (complete, unbroken wheels).
       var cxOk = true;
       for (var k = 0; k < placedPoints.length; k++) {
         var q = placedPoints[k];

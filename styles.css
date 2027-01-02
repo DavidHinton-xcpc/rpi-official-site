@@ -3680,3 +3680,13 @@ body.gear-mask-active {
   position: relative !important;
   z-index: 1 !important;
 }
+
+
+/* r32: Viewport-specific prerender visibility (override display:block !important on desktop-only nodes for mobile) */
+@media (max-width: 767px) {
+  #gear-background-layer .bg-gear-pre:not(.bg-gear-m) { display: none !important; }
+  #gear-background-layer .bg-gear-m { display: block !important; }
+}
+@media (min-width: 768px) {
+  #gear-background-layer .bg-gear-m { display: none !important; }
+}
