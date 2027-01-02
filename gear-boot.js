@@ -1,11 +1,24 @@
-/* Synchronous pre-paint gear field + text bootstrap.
- * Loaded with a plain <script src> right after main/footer (before </body>), so it executes
- * BEFORE DOMContentLoaded, BEFORE deferred/module scripts, and BEFORE the browser's first paint.
- * - Static text is written to its final localized string once (identical to i18n.js BUILTIN_UI).
- * - Every gear SVG node is inserted with its FINAL computed opacity directly in markup —
- *   never opacity:0, never rebuilt, never flashed at full-bleed density.
+/* Gear field enhancer: hydrates prerendered gears immediately; downloads compact geometry JSON ONLY after window load + idle.
+ * Also strictly clamps gear layer height to the bottom of the black footer so background decorations never push out a blank page below it.
  */
-(function initGearBoot() {
+(function () {
+  function markTransitionsReady() {
+    var layer = document.getElementById('gear-background-layer');
+    if (layer && !layer.classList.contains('gear-transitions-on')) {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { layer.classList.add('gear-transitions-on'); });
+      });
+    }
+  }
+  function loadDataAndExtend() {
+    var run = function () {
+      fetch('./data/gear-bands.json?v=zed-eng-r35')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data) return;
+          window.RPI_GEAR_LAYOUT = data;
+          (function initGearBoot() {
+
   var L = window.RPI_GEAR_LAYOUT;
   var doc = document;
   var root = doc.documentElement;
@@ -64,7 +77,7 @@
     }
   }
 
-  if (!L || !L.paths || !L.paths.length) return;
+  if (!L || !L.d || !L.d.length) return;
 
   // ---------- 2. Gear layout & opacity model (one opacity per gear, never internal gradient) ----------
   var PRIORITY_SELECTORS = [
@@ -133,7 +146,6 @@
       nodes.push({ el: el, cx: cx, cy: cy, r: rad, intrinsic: intr, kind: el.dataset.kind || 'center', applied: op, prerendered: true });
       placedPoints.push({ cx: cx, cy: cy, r: rad, pre: true });
     }
-    layer.style.height = Math.max(root.scrollHeight, window.innerHeight) + 'px';
   }
 
   function measureContentSpan(vw) {
@@ -262,10 +274,18 @@
     return ALPHA.sideGhost;
   }
 
+  function getFooterBottomDoc() {
+    var footer = doc.querySelector('footer.footer');
+    if (footer) {
+      var fr = footer.getBoundingClientRect();
+      return fr.bottom + (window.scrollY || window.pageYOffset || 0);
+    }
+    return Math.max(root.scrollHeight, doc.body ? doc.body.offsetHeight : 0);
+  }
   function ensureNodesUpTo(docH, vw) {
     hydratePrerendered();
     // Avoid duplicating gears near already placed prerendered ones (within +-40px vertical proximity)
-    var periodY = L.bandPeriod || 1680;
+    var periodY = L.p || 1680;
     var cands = [];
     // Start extension below the prerendered region
     for (var ty = periodY; ty < docH + periodY; ty += periodY) {
@@ -274,10 +294,10 @@
         var lW = Math.max(0, span0.left), rW = Math.max(0, vw - span0.right);
         var lc = lW >= 110 ? Math.min(92, lW * 0.46) : lW * 0.48;
         var rc = rW >= 110 ? Math.max(vw - 92, vw - rW * 0.46) : vw - rW * 0.52;
-        (L.leftBand || []).forEach(function (g) {
+        (L.l || []).forEach(function (g) {
           cands.push({ ti: g[0], cx: lc + g[1], cy: ty + g[2], rot: g[3], r: g[4], intrinsic: g[5], kind: 'side' });
         });
-        (L.rightBand || []).forEach(function (g) {
+        (L.r || []).forEach(function (g) {
           cands.push({ ti: g[0], cx: rc + g[1], cy: ty + g[2], rot: g[3], r: g[4], intrinsic: g[5], kind: 'side' });
         });
       }
@@ -285,8 +305,8 @@
         for (var my = ty; my < ty + periodY; my += 175) {
           var mRowIdx = Math.round(my / 175);
           var sideX = (mRowIdx % 2 === 0) ? -56 : 60;
-          var cLen = L.centerBand ? L.centerBand.length : 1;
-          var mg = (L.centerBand && L.centerBand.length) ? L.centerBand[mRowIdx % cLen] : [0, 0, 0, 0, 40, 0.9];
+          var cLen = L.c ? L.c.length : 1;
+          var mg = (L.c && L.c.length) ? L.c[mRowIdx % cLen] : [0, 0, 0, 0, 40, 0.9];
           cands.push({ ti: mg[0], cx: vw / 2 + sideX, cy: my + (mg[2] % 50), rot: (mRowIdx * 41) % 360, r: 34, intrinsic: 0.9, kind: 'center' });
         }
       } else if (vw >= 768) {
@@ -296,8 +316,8 @@
           var yBase = ty + baseRows[br];
           for (var sideIdx = 0; sideIdx < 2; sideIdx++) {
             var xOff = (sideIdx === 0) ? -220 + (br % 2) * 110 : 235 - (br % 2) * 95;
-            if (L.centerBand && L.centerBand.length) {
-              var itemC = L.centerBand[(br * 2 + sideIdx) % L.centerBand.length];
+            if (L.c && L.c.length) {
+              var itemC = L.c[(br * 2 + sideIdx) % L.c.length];
               cands.push({ ti: itemC[0], cx: vw / 2 + xOff, cy: yBase, rot: (br * 37 + sideIdx * 19) % 360, r: 88 + (br % 3) * 3, intrinsic: 0.9, kind: 'center' });
             }
           }
@@ -316,7 +336,7 @@
     });
     for (var i = 0; i < sorted.length; i++) {
       var p = sorted[i];
-      if (p.cy < -p.r || p.cy > docH + p.r) continue;
+      if (p.cy < -p.r || p.cy - p.r > docH - 50) continue;
       // For center ornament candidates, require the gear not to sit on text (so it shows its pattern!)
       // To avoid placing 9 copies of the same slot, cap density via vertical spacing check against accepted fresh center items.
       // Center ornaments render at uniform 0.13 regardless of text overlap (complete, unbroken wheels).
@@ -345,10 +365,10 @@
       defsSvg.setAttribute('height', '0');
       defsSvg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
       var defsEl = doc.createElementNS('http://www.w3.org/2000/svg', 'defs');
-      for (var t = 0; t < L.paths.length; t++) {
+      for (var t = 0; t < L.d.length; t++) {
         var pd = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
         pd.setAttribute('id', 'gg' + t);
-        pd.setAttribute('d', L.paths[t]);
+        pd.setAttribute('d', L.d[t]);
         defsEl.appendChild(pd);
       }
       defsSvg.appendChild(defsEl);
@@ -358,11 +378,11 @@
       var existingIds = {};
       var eps = defsSvg.querySelectorAll('path[id]');
       for (var e0 = 0; e0 < eps.length; e0++) existingIds[eps[e0].getAttribute('id')] = true;
-      for (var t2 = 0; t2 < L.paths.length; t2++) {
+      for (var t2 = 0; t2 < L.d.length; t2++) {
         if (existingIds['gg' + t2]) continue;
         var pd2 = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
         pd2.setAttribute('id', 'gg' + t2);
-        pd2.setAttribute('d', L.paths[t2]);
+        pd2.setAttribute('d', L.d[t2]);
         defsSvg.firstChild.appendChild(pd2);
       }
     }
@@ -375,7 +395,7 @@
     for (var f = 0; f < fresh.length; f++) {
       var m = fresh[f];
       var targetR = m.r;
-      var tr = (L.trueR && L.trueR[m.ti]) ? L.trueR[m.ti] : targetR;
+      var tr = (L.t && L.t[m.ti]) ? L.t[m.ti] : targetR;
       var sc = Math.round((targetR / tr) * 10000) / 10000;
       var R = targetR + 10;
       var svg = doc.createElementNS(ns, 'svg');
@@ -404,7 +424,6 @@
       frag.appendChild(svg);
     }
     layer.appendChild(frag);
-    layer.style.height = docH + 'px';
   }
 
   // Adjust opacities in place ONLY (never remove/reposition existing gears -> zero visual jump)
@@ -430,15 +449,20 @@
     }
   }
 
-  // Initial synchronous build BEFORE FIRST PAINT (no rAF, no opacity:0 state)
-  var initialDocH = Math.max(root.scrollHeight, doc.body ? doc.body.scrollHeight : 0, window.innerHeight);
-  ensureNodesUpTo(initialDocH, Math.max(1, window.innerWidth));
+  // Hydrate prerendered above-the-fold gears immediately (zero network, zero rebuild).
+  hydratePrerendered();
+  refreshOpacities();
+  // Build remaining below-the-fold gears deferred to idle time and bounded strictly to footer bottom.
+  var extendBelowFold = function () {
+    var cb = getFooterBottomDoc();
+    ensureNodesUpTo(cb, Math.max(1, window.innerWidth));
+  };
 
   // Subsequent updates: smooth opacity transitions enabled only AFTER first paint (class added on next frame)
   requestAnimationFrame(function () {
     requestAnimationFrame(function () {
       layer.classList.add('gear-transitions-on');
-      ensureNodesUpTo(Math.max(root.scrollHeight, window.innerHeight), window.innerWidth);
+      extendBelowFold();
       refreshOpacities();
     });
   });
@@ -463,16 +487,29 @@
     if (doc.fonts.addEventListener) doc.fonts.addEventListener('loadingdone', function () { setTimeout(scheduleSoftUpdate, 30); });
   }
   if (window.ResizeObserver) {
-    var lastH = root.scrollHeight;
+    var lastH = getFooterBottomDoc();
     var ro = new ResizeObserver(function () {
-      var h = root.scrollHeight;
+      var h = getFooterBottomDoc();
       if (Math.abs(h - lastH) > 24) { lastH = h; scheduleSoftUpdate(); }
     });
-    ro.observe(doc.body);
+    var shellEl = doc.querySelector('.site-shell');
+    if (shellEl) ro.observe(shellEl);
   }
   // React to language switches (EN <-> ZH button click or html[lang] attribute change)
   if (window.MutationObserver) {
     var langObs = new MutationObserver(function () { setTimeout(scheduleSoftUpdate, 60); });
     langObs.observe(root, { attributes: true, attributeFilter: ['lang'] });
   }
+          })();
+        })
+        .catch(function () {});
+    };
+    setTimeout(function () {
+      if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 2500 });
+      else run();
+    }, 150);
+  }
+  markTransitionsReady();
+  if (document.readyState === 'complete') loadDataAndExtend();
+  else window.addEventListener('load', loadDataAndExtend, { once: true });
 })();

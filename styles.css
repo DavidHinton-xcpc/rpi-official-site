@@ -7,9 +7,6 @@
 @font-face { font-family: 'PlexSerif'; src: url('./fonts/plex-serif-italic.woff2?v=zed-eng-r10') format('woff2'); font-weight: 100 700; font-style: italic; font-display: swap; }
 @font-face { font-family: 'PlexSans'; src: url('./fonts/plex-sans-var.woff2?v=zed-eng-r10') format('woff2'); font-weight: 100 700; font-style: normal; font-display: swap; }
 @font-face { font-family: 'PlexMono'; src: url('./fonts/lilex-mono.woff2?v=zed-eng-r10') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: 'PlexSansSC'; src: url('./fonts/plex-sans-sc-400.woff2?v=zed-eng-r10') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: 'PlexSansSC'; src: url('./fonts/plex-sans-sc-500.woff2?v=zed-eng-r10') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: 'PlexSansSC'; src: url('./fonts/plex-sans-sc-600.woff2?v=zed-eng-r10') format('woff2'); font-weight: 600 700; font-style: normal; font-display: swap; }
 
 :root {
   /* Paper & ink — Zed offgray/cream neutral scale */
@@ -3697,4 +3694,63 @@ body.gear-mask-active {
 #gear-background-layer svg.bg-gear,
 #gear-background-layer svg.bg-gear .bg-gear-viewport {
   overflow: visible !important;
+}
+
+
+/* r35: Strict footer-bottom lock — gear layer lives inside .site-shell with height:100% (= exact black footer bottom).
+   Zero scrollable blank space can ever appear below the dark footer strip on ANY page. */
+html, body {
+  background-color: #f5f4f3 !important;
+}
+.site-shell {
+  position: relative !important;
+  isolation: isolate;
+}
+.site-shell > main,
+.site-shell > .topbar,
+.site-shell > footer,
+.site-shell > .mobile-menu,
+.site-shell > .footer {
+  position: relative;
+  z-index: 2;
+}
+#gear-background-layer {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  background: none !important;
+}
+#gear-background-layer svg.bg-gear {
+  overflow: visible !important;
+}
+.site-shell > .footer.footer {
+  z-index: 3 !important;
+  position: relative !important;
+}
+.footer {
+  margin-bottom: 0 !important;
+}
+/* Hide decorative text-free or section bare-English text on submit page never shown; language clean */
+html[lang="zh-CN"] [lang="en"].en-only-text { display: none !important; }
+
+
+/* r35: Font deduplication — map medium/semibold CJK weights to the single preloaded 400 face file
+   (saves ~230KB and 2 cross-border connections on every first visit; browser synthesizes weight cleanly). */
+
+@font-face { font-family: 'PlexSansSC'; src: url('./fonts/plex-sans-sc-400.woff2?v=zed-eng-r10') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PlexSansSC'; src: url('./fonts/plex-sans-sc-400.woff2?v=zed-eng-r10') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PlexSansSC'; src: url('./fonts/plex-sans-sc-400.woff2?v=zed-eng-r10') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'PlexSansSC'; src: url('./fonts/plex-sans-sc-400.woff2?v=zed-eng-r10') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+
+/* Crisp faux-semibold weight boost when CJK 500/600/700 weights share the single 400 font file */
+h1, h2, h3, h4, strong, .button, .is-current, .package-card h3, .submit-card h3, b {
+  -webkit-text-stroke: 0.28px currentColor;
 }

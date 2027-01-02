@@ -1,4 +1,4 @@
-import { hasUiKey, initI18n, onLocaleChange, t } from './i18n.js?v=zed-eng-r31';
+import { hasUiKey, initI18n, onLocaleChange, t } from './i18n.js?v=zed-eng-r35';
 
 const preview = document.querySelector('[data-preview]');
 const links = document.querySelectorAll('[data-preview-link]');
@@ -82,7 +82,7 @@ function setupPairingDemo() {
         preloadPairFrames();
         preObserver.disconnect();
       }
-    }, { rootMargin: '600px 0px 600px 0px' });
+    }, { rootMargin: '150px 0px 150px 0px' });
     preObserver.observe(stage);
   } else {
     preloadPairFrames();
