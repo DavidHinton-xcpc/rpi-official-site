@@ -38,12 +38,22 @@
     return en ? ['Close navigation', 'Open navigation'] : ['关闭导航', '打开导航'];
   }
 
+  function syncMenuTop() {
+    if (!header || !menu.classList.contains('is-open')) return;
+    const bottom = Math.max(0, Math.round(header.getBoundingClientRect().bottom));
+    const px = bottom + 'px';
+    if (menu.style.top !== px) menu.style.top = px;
+  }
+
   function setOpen(open, returnFocus = false) {
     toggle.setAttribute('aria-expanded', String(open));
     const [closeLabel, openLabel] = labels();
     toggle.setAttribute('aria-label', open ? closeLabel : openLabel);
     menu.classList.toggle('is-open', open);
     document.documentElement.classList.toggle('menu-open', open);
+    if (open) {
+      syncMenuTop();
+    }
     if (open) {
       // Ensure no open <dialog> conflicts; close mobile menu when a modal opens instead
     } else if (returnFocus) {
@@ -72,6 +82,9 @@
       setOpen(false, true);
     }
   });
+
+  window.addEventListener('resize', syncMenuTop, { passive: true });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', syncMenuTop, { passive: true });
 
   // Unified breakpoint with CSS (@media max-width: 1024px): auto-close if resized above breakpoint
   const mq = window.matchMedia('(min-width: 1025px)');

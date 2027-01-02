@@ -757,3 +757,80 @@ body.submit-page .submission-steps li code {
 body.submit-page a:not(.button):not(.button-ghost):not(.submit-card) {
   color: #141413 !important;
 }
+
+/* ==========================================================================
+   r37: Tighten Submit page vertical rhythm — remove excessive whitespace
+   between sections and between headings and their cards.
+   ========================================================================== */
+body.submit-page .packages-hero {
+  padding-top: 44px !important;
+  padding-bottom: 32px !important;
+}
+
+body.submit-page .packages-install-grid {
+  margin-top: 24px !important;
+}
+
+body.submit-page .submission-guide {
+  padding-bottom: 36px !important;
+}
+
+body.submit-page .submission-guide + .submission-guide {
+  padding-top: 28px !important;
+}
+
+body.submit-page .submission-guide .catalog-heading {
+  margin-bottom: 18px !important;
+}
+
+body.submit-page .submission-guide .catalog-heading p {
+  margin-top: 8px !important;
+  line-height: 1.7 !important;
+}
+
+body.submit-page .submission-note {
+  margin-top: 14px !important;
+}
+
+body.submit-page .submit-grid {
+  margin-top: 0 !important;
+}
+
+body.submit-page .submission-how {
+  margin: 24px 0 12px !important;
+}
+
+body.submit-page .submission-guide > .command-label {
+  margin: 20px 0 8px !important;
+}
+
+@media (max-width: 680px) {
+  body.submit-page .packages-hero {
+    padding-top: 28px !important;
+    padding-bottom: 24px !important;
+  }
+
+  body.submit-page .packages-install-grid {
+    margin-top: 20px !important;
+  }
+
+  body.submit-page .submission-guide {
+    padding-bottom: 24px !important;
+  }
+
+  body.submit-page .submission-guide + .submission-guide {
+    padding-top: 20px !important;
+  }
+
+  body.submit-page .submission-guide .catalog-heading {
+    margin-bottom: 14px !important;
+  }
+
+  body.submit-page .submission-guide .catalog-heading p {
+    margin-top: 6px !important;
+  }
+
+  body.submit-page .submission-how {
+    margin: 20px 0 10px !important;
+  }
+}

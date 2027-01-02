@@ -12,7 +12,7 @@
   }
   function loadDataAndExtend() {
     var run = function () {
-      fetch('./data/gear-bands.json?v=zed-eng-r35')
+      fetch('./data/gear-bands.json?v=zed-eng-r37')
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
           if (!data) return;
@@ -282,82 +282,321 @@
     }
     return Math.max(root.scrollHeight, doc.body ? doc.body.offsetHeight : 0);
   }
+  // ---- Visibility-aware uniform gear field (r38) ----
+  // Rules preserved:
+  //  - Prerendered <svg class="bg-gear-pre"> nodes are never removed, moved or reset.
+  //  - Each gear is one complete closed SVG with a single style.opacity (no internal gradients/masks).
+  //  - Opacity stays coupled to kind only (center uniform 0.22 / mobile 0.20, side [0.28..0.36]); size & position never change opacity.
+  // Design goal: every 120px band of the page shows >=2 background gears (>=1 on narrow cards) so there are
+  // no empty horizontal "cut bands" and no overcrowded clusters.
+
+  var occluderCache = null;
+  var occluderBuckets = null;
+  var OC_BUCKET = 120;
+
+  function collectOpaqueOccluders() {
+    // Only opaque surfaces painted ABOVE #gear-background-layer can hide a gear (white cards, dark footer).
+    // Plain text does NOT occlude gears because background gears sit behind copy at uniform light opacity.
+    var rects = [];
+    var all = doc.querySelectorAll('body *');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      var tag = el.tagName;
+      if (tag === 'svg' || tag === 'path' || tag === 'use' || tag === 'g' || tag === 'defs') continue;
+      if (el.closest && el.closest('#gear-background-layer')) continue;
+      if (el.classList && (el.classList.contains('lightbox-v2') || el.classList.contains('work-lightbox'))) continue;
+      var cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      var bg = cs.backgroundColor;
+      if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') continue;
+      var m = bg.match(/rgba?\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+(?:\s*,\s*([\d.]+))?\s*\)/);
+      var a = m ? (m[1] !== undefined ? parseFloat(m[1]) : 1) : 1;
+      if (a < 0.86) continue;
+      // Must sit above the gear layer in stacking order
+      var cur = el, above = false, hops = 0;
+      while (cur && cur !== doc.body && hops < 12) {
+        if (cur.classList && cur.classList.contains('site-shell')) { above = true; break; }
+        if (cur.tagName === 'FOOTER' || cur.tagName === 'MAIN') { above = true; break; }
+        var c = getComputedStyle(cur);
+        if (c.position !== 'static' && parseInt(c.zIndex || '0', 10) >= 1) { above = true; break; }
+        cur = cur.parentElement; hops++;
+      }
+      if (!above) continue;
+      var r = el.getBoundingClientRect();
+      if (r.width < 24 || r.height < 10) continue;
+      var sy = window.scrollY || window.pageYOffset || 0;
+      var sx = window.scrollX || window.pageXOffset || 0;
+      rects.push({ l: r.left + sx, r: r.right + sx, t: r.top + sy, b: r.bottom + sy });
+    }
+    // Bucket occluders by 120px bands for fast lookup
+    var buckets = {};
+    for (var k = 0; k < rects.length; k++) {
+      var rc = rects[k];
+      var b0 = Math.floor(rc.t / OC_BUCKET) - 1, b1 = Math.floor(rc.b / OC_BUCKET) + 1;
+      for (var bb = b0; bb <= b1; bb++) {
+        if (!buckets[bb]) buckets[bb] = [];
+        buckets[bb].push(rc);
+      }
+    }
+    occluderCache = rects;
+    occluderBuckets = buckets;
+    return rects;
+  }
+
+  // Sample points on concentric rings inside a gear circle (strokes live on rings, not filled disk)
+  function gearSampleOffsets() {
+    var pts = [];
+    var rings = [0.95, 0.68];
+    for (var ri = 0; ri < rings.length; ri++) {
+      var n = ri === 0 ? 20 : 12;
+      for (var k = 0; k < n; k++) {
+        var a = (k / n) * Math.PI * 2;
+        pts.push([Math.cos(a) * rings[ri], Math.sin(a) * rings[ri]]);
+      }
+    }
+    return pts;
+  }
+  var SAMPLE_OFF = gearSampleOffsets();
+
+  function isPointOccluded(x, y, bucketIdx) {
+    var list = occluderBuckets && occluderBuckets[bucketIdx];
+    if (!list) return false;
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      if (x >= r.l && x <= r.r && y >= r.t && y <= r.b) return true;
+    }
+    return false;
+  }
+
+  function visibleRatioAt(cx, cy, r) {
+    if (!occluderCache) return 1;
+    var vis = 0;
+    for (var i = 0; i < SAMPLE_OFF.length; i++) {
+      var x = cx + SAMPLE_OFF[i][0] * r;
+      var y = cy + SAMPLE_OFF[i][1] * r;
+      if (!isPointOccluded(x, y, Math.floor(y / OC_BUCKET))) vis++;
+    }
+    return vis / SAMPLE_OFF.length;
+  }
+
+  // Count visible sample points of a placed gear that fall inside horizontal band [y0, y1]
+  function visiblePtsInBand(g, y0, y1) {
+    if (!occluderCache) return SAMPLE_OFF.length;
+    var cnt = 0;
+    for (var i = 0; i < SAMPLE_OFF.length; i++) {
+      var x = g.cx + SAMPLE_OFF[i][0] * g.r;
+      var y = g.cy + SAMPLE_OFF[i][1] * g.r;
+      if (y >= y0 && y < y1 && !isPointOccluded(x, y, Math.floor(y / OC_BUCKET))) cnt++;
+    }
+    return cnt;
+  }
+
+  function collidesWithPlaced(cx, cy, r, kind) {
+    for (var k = 0; k < placedPoints.length; k++) {
+      var q = placedPoints[k];
+      var dx = cx - q.cx, dy = cy - q.cy;
+      var factor = (kind === 'center' && q.kind === 'center') ? 1.06
+        : ((kind !== q.kind) ? 0.92 : 0.86);
+      var lim = factor * (r + q.r);
+      if (dx * dx + dy * dy < lim * lim) return true;
+    }
+    return false;
+  }
+
+  function pushPlacedPoint(cx, cy, r, kind) {
+    placedPoints.push({ cx: cx, cy: cy, r: r, kind: kind });
+  }
+
   function ensureNodesUpTo(docH, vw) {
     hydratePrerendered();
-    // Avoid duplicating gears near already placed prerendered ones (within +-40px vertical proximity)
-    var periodY = L.p || 1680;
-    var cands = [];
-    // Start extension below the prerendered region
-    for (var ty = periodY; ty < docH + periodY; ty += periodY) {
-      if (vw >= 900) {
-        var span0 = measureContentSpan(vw);
-        var lW = Math.max(0, span0.left), rW = Math.max(0, vw - span0.right);
-        var lc = lW >= 110 ? Math.min(92, lW * 0.46) : lW * 0.48;
-        var rc = rW >= 110 ? Math.max(vw - 92, vw - rW * 0.46) : vw - rW * 0.52;
-        (L.l || []).forEach(function (g) {
-          cands.push({ ti: g[0], cx: lc + g[1], cy: ty + g[2], rot: g[3], r: g[4], intrinsic: g[5], kind: 'side' });
-        });
-        (L.r || []).forEach(function (g) {
-          cands.push({ ti: g[0], cx: rc + g[1], cy: ty + g[2], rot: g[3], r: g[4], intrinsic: g[5], kind: 'side' });
-        });
-      }
-      if (vw < 768) {
-        for (var my = ty; my < ty + periodY; my += 175) {
-          var mRowIdx = Math.round(my / 175);
-          var sideX = (mRowIdx % 2 === 0) ? -56 : 60;
-          var cLen = L.c ? L.c.length : 1;
-          var mg = (L.c && L.c.length) ? L.c[mRowIdx % cLen] : [0, 0, 0, 0, 40, 0.9];
-          cands.push({ ti: mg[0], cx: vw / 2 + sideX, cy: my + (mg[2] % 50), rot: (mRowIdx * 41) % 360, r: 34, intrinsic: 0.9, kind: 'center' });
+    collectOpaqueOccluders();
+
+    var isMobile = vw < 768;
+    var cLen = (L.c && L.c.length) ? L.c.length : 7;
+
+    var textBucketsPrio = null, textBucketsBody = null;
+    try {
+      textBucketsPrio = bucketRects(collectTextRects(PRIORITY_SELECTORS)).map;
+      textBucketsBody = bucketRects(collectTextRects(BODY_SELECTORS)).map;
+    } catch (e0) {}
+
+    function textOverlap(cx, cy, r) {
+      var hits = 0, total = 0;
+      if (!textBucketsPrio && !textBucketsBody) return 0;
+      // Check ring + mid ring points against text line rects
+      for (var i = 0; i < SAMPLE_OFF.length; i += 2) {
+        total++;
+        var x = cx + SAMPLE_OFF[i][0] * r * 0.85, y = cy + SAMPLE_OFF[i][1] * r * 0.85;
+        var b = Math.floor(y / 120);
+        var lists = [];
+        for (var bb = b - 1; bb <= b + 1; bb++) {
+          if (textBucketsPrio && textBucketsPrio[bb]) lists.push(textBucketsPrio[bb]);
+          if (textBucketsBody && textBucketsBody[bb]) lists.push(textBucketsBody[bb]);
         }
-      } else if (vw >= 768) {
-        // Extension center rows use the SAME full-scale sizes & spacing as the prerendered first screen
-        var baseRows = [78, 240, 405, 570, 735, 900];
-        for (var br = 0; br < baseRows.length; br++) {
-          var yBase = ty + baseRows[br];
-          for (var sideIdx = 0; sideIdx < 2; sideIdx++) {
-            var xOff = (sideIdx === 0) ? -220 + (br % 2) * 110 : 235 - (br % 2) * 95;
-            if (L.c && L.c.length) {
-              var itemC = L.c[(br * 2 + sideIdx) % L.c.length];
-              cands.push({ ti: itemC[0], cx: vw / 2 + xOff, cy: yBase, rot: (br * 37 + sideIdx * 19) % 360, r: 88 + (br % 3) * 3, intrinsic: 0.9, kind: 'center' });
-            }
+        var hit = false;
+        for (var li = 0; li < lists.length && !hit; li++) {
+          var arr = lists[li];
+          for (var j = 0; j < arr.length; j++) {
+            var rc = arr[j];
+            if (x >= rc.left - 6 && x <= rc.right + 6 && y >= rc.top - 3 && y <= rc.bottom + 3) { hit = true; break; }
           }
         }
+        if (hit) hits++;
       }
+      return total ? hits / total : 0;
+    }
+
+    function collides(cx, cy, r, kind, relax) {
+      var relaxF = relax ? 0.86 : 1.0;
+      for (var k = 0; k < placedPoints.length; k++) {
+        var q = placedPoints[k];
+        var dx = cx - q.cx, dy = cy - q.cy;
+        // No big-gear-on-big-gear overlaps: clean separation so silhouettes read clearly
+        var base = (kind === 'center' && q.kind === 'center') ? 1.06
+          : (kind === 'side' && q.kind === 'side' ? 1.06 : 0.92);
+        var lim = base * relaxF * (r + q.r);
+        if (dx * dx + dy * dy < lim * lim) return true;
+      }
+      return false;
+    }
+
+    function accept(p, list) {
+      placedPoints.push({ cx: p.cx, cy: p.cy, r: p.r, kind: p.kind });
+      list.push(p);
     }
 
     var fresh = [];
-    var spanF = measureContentSpan(vw);
-    var prioRectsAll = collectTextRects(PRIORITY_SELECTORS);
-    var bodyRectsAll = collectTextRects(BODY_SELECTORS);
-    var sorted = cands.sort(function (a, b) {
-      if ((a.kind === 'side') !== (b.kind === 'side')) return b.kind === 'side' ? 1 : -1;
-      // Prefer primary center candidate then gap candidates in deterministic order
-      return (a.rot - b.rot);
-    });
-    for (var i = 0; i < sorted.length; i++) {
-      var p = sorted[i];
-      if (p.cy < -p.r || p.cy - p.r > docH - 50) continue;
-      // For center ornament candidates, require the gear not to sit on text (so it shows its pattern!)
-      // To avoid placing 9 copies of the same slot, cap density via vertical spacing check against accepted fresh center items.
-      // Center ornaments render at uniform 0.13 regardless of text overlap (complete, unbroken wheels).
-      var cxOk = true;
-      for (var k = 0; k < placedPoints.length; k++) {
-        var q = placedPoints[k];
-        var dx = p.cx - q.cx, dy = p.cy - q.cy;
-        var factor = (p.kind === 'center' && q.kind === 'center') ? 1.1 : ((p.kind !== q.kind) ? 0.98 : 0.78);
-        var lim = factor * (p.r + q.r);
-        if (dx * dx + dy * dy < lim * lim) { cxOk = false; break; }
-      }
-      if (cxOk) {
-        placedPoints.push({ cx: p.cx, cy: p.cy, r: p.r });
-        fresh.push(p);
+
+    // 1. Side corridors (desktop / landscape tablet >= 900px):
+    //    Steady chain every ~236px along each edge so wide cards never create long empty bands.
+    //    Outer lane carries full-size wheels (r 90..104); inner lane carries smaller accent wheels (r 50..58).
+    if (vw >= 900) {
+      var sp = measureContentSpan(vw);
+      // Anchor outer lane to viewport edge corridors (matches prerender lc/rc exactly),
+      // inner accent lane stays strictly OUTSIDE the content column so it never stacks onto center gears.
+      var lcBase = sp.left >= 110 ? Math.min(92, sp.left * 0.46) : Math.max(48, sp.left * 0.48);
+      var rcBase = vw - lcBase;
+      var lanesL = [lcBase, Math.min(sp.left - 62, lcBase + 74)];
+      var lanesR = [rcBase, Math.max(sp.right + 62, rcBase - 74)];
+
+      var lBand = L.l || [], rBand = R_SAFE();
+      for (var i = 0, y = 24; y < docH + 80; y += 252, i++) {
+        var giL = lBand.length ? lBand[i % lBand.length] : [0, 0, 0, 0, 96, 1];
+        var giR = rBand.length ? rBand[i % rBand.length] : [1, 0, 0, 0, 96, 1];
+        var yyL = y + (i % 2) * 16, yyR = y + ((i + 1) % 2) * 16;
+        var rL = Math.min(104, giL[4] || 98), rR = Math.min(106, giR[4] || 98);
+        var sL = { ti: giL[0], cx: lanesL[0], cy: yyL, r: rL, rot: (i * 23) % 360, kind: 'side', intrinsic: giL[5] };
+        var sR = { ti: giR[0], cx: lanesR[0], cy: yyR, r: rR, rot: (i * 29 + 41) % 360, kind: 'side', intrinsic: giR[5] };
+        if (!collides(sL.cx, sL.cy, sL.r, 'side', false) && sL.cy - sL.r < docH - 30) accept(sL, fresh);
+        if (!collides(sR.cx, sR.cy, sR.r, 'side', false) && sR.cy - sR.r < docH - 30) accept(sR, fresh);
+        // Smaller companion wheel between outer wheels, offset closer to content edge
+        var yy2 = y + 126;
+        if (yy2 < docH - 40) {
+          var giL2 = lBand.length ? lBand[(i + 1) % lBand.length] : [2, 0, 0, 0, 54, 0.4];
+          var giR2 = rBand.length ? rBand[(i + 1) % rBand.length] : [3, 0, 0, 0, 54, 0.4];
+          var s2L = { ti: giL2[0], cx: lanesL[1], cy: yy2, r: 42 + (i % 2) * 4, rot: (i * 37 + 12) % 360, kind: 'side', intrinsic: giL2[5] };
+          var s2R = { ti: giR2[0], cx: lanesR[1], cy: yy2 + 16, r: 40 + ((i + 1) % 2) * 4, rot: (i * 31 + 88) % 360, kind: 'side', intrinsic: giR2[5] };
+          if (!collides(s2L.cx, s2L.cy, s2L.r, 'side', false)) accept(s2L, fresh);
+          if (!collides(s2R.cx, s2R.cy, s2R.r, 'side', false)) accept(s2R, fresh);
+        }
       }
     }
+
+    function R_SAFE() { return L.r || []; }
+
+    // 2. Interior lattice rows: ordered row-by-row (never globally re-sorted which causes vertical clumping),
+    //    pick up to 2 per row on desktop, 1 on mobile, preferring candidates that peek out beside white panels.
+    var slots = isMobile
+      ? [-0.36, -0.22, 0.22, 0.36, -0.06, 0.08]
+      : (vw >= 1200 ? [-380, -285, -190, -95, 0, 95, 190, 285, 380] : [-290, -215, -140, -65, 0, 65, 140, 215, 290]);
+    var rowStep = isMobile ? 192 : 168;
+    for (var cy = 96, ri = 0; cy < docH + 40; cy += rowStep, ri++) {
+      var rowList = [];
+      for (var si = 0; si < slots.length; si++) {
+        var x = vw / 2 + slots[si] * (isMobile ? vw : Math.min(1, vw / 1440));
+        var r = isMobile ? (36 + ((ri + si) % 3) * 3) : (74 + ((ri + si) % 3) * 4);
+        var yy = cy + (((ri * 7 + si * 13) % 23) - 11);
+        var itemC = L.c[(ri * 3 + si) % cLen];
+        var vr = visibleRatioAt(x, yy, r);
+        var tr = textOverlap(x, yy, r);
+        rowList.push({ ti: itemC[0], cx: x, cy: yy, r: r, rot: (ri * 37 + si * 19) % 360, kind: 'center', intrinsic: 0.9, vr: vr, tr: tr, score: vr * 100 - tr * 95 });
+      }
+      rowList.sort(function (a, b) { return b.score - a.score; });
+      var taken = 0, maxRow = isMobile ? 1 : 2;
+      for (var k = 0; k < rowList.length && taken < maxRow; k++) {
+        var c = rowList[k];
+        if (c.cy + c.r > docH - 20) continue;
+        if (c.vr < (isMobile ? 0.14 : 0.18) || c.tr > 0.55) continue;
+        if (collides(c.cx, c.cy, c.r, 'center', false)) continue;
+        // Ensure two in same row are horizontally well separated
+        if (maxRow === 2) {
+          var alreadyInRow = fresh.filter(function (f) { return f.kind === 'center' && Math.abs(f.cy - c.cy) < rowStep * 0.6; });
+          var tooClose = false;
+          for (var z = 0; z < alreadyInRow.length; z++) {
+            if (Math.abs(alreadyInRow[z].cx - c.cx) < 210) tooClose = true;
+          }
+          if (tooClose) continue;
+        }
+        accept(c, fresh);
+        taken++;
+      }
+    }
+
+    // 3. Gap-repair pass: sweep a 120px-tall window every 40px; wherever fewer than 2 gears have visible strokes,
+    //    place one compact gear in the least crowded visible spot (including left/right edge lanes so it is never
+    //    swallowed by wide opaque cards).
+    function visCountInWindow(y0, y1) {
+      var n = 0, lo = y0 - 130, hi = y1 + 130;
+      for (var a = 0; a < nodes.length; a++) {
+        var g = nodes[a];
+        if (g.cy + g.r < lo || g.cy - g.r > hi) continue;
+        if (visiblePtsInBand(g, y0, y1) >= 3) n++;
+      }
+      for (var b = 0; b < fresh.length; b++) {
+        var f = fresh[b];
+        if (f.cy + f.r < lo || f.cy - f.r > hi) continue;
+        if (visiblePtsInBand(f, y0, y1) >= 3) n++;
+      }
+      return n;
+    }
+
+    for (var w0 = 0; w0 < docH - 45; w0 += 40) {
+      var w1 = Math.min(docH - 25, w0 + 120);
+      if (visCountInWindow(w0, w1) >= 2) continue;
+      var midY = (w0 + w1) / 2;
+      var yOffs = [0, -22, 22, -38, 38];
+      var radii = isMobile ? [32, 24] : [46, 34];
+      var best = null, bestScore = -999;
+      var xsFrac = isMobile ? [-0.46, -0.40, 0.40, 0.46, -0.30, 0.30, -0.14, 0.14] : [-0.47, -0.43, -0.38, 0.38, 0.43, 0.47, -0.22, 0.22, -0.12, 0.12, 0];
+      for (var ri2 = 0; ri2 < radii.length; ri2++) {
+        var rTry = radii[ri2];
+        for (var yo = 0; yo < yOffs.length; yo++) {
+          var yy = midY + yOffs[yo];
+          if (yy < 16 || yy > docH - 16) continue;
+          for (var xf = 0; xf < xsFrac.length; xf++) {
+            var xx = vw * (0.5 + xsFrac[xf]);
+            if (xx - rTry < 2 || xx + rTry > vw - 2) continue;
+            if (collides(xx, yy, rTry, 'center', ri2 === 1)) continue;
+            var vr = visibleRatioAt(xx, yy, rTry);
+            if (vr < 0.12) continue;
+            var score = vr * 100 - textOverlap(xx, yy, rTry) * 90 - Math.abs(yOffs[yo]) * 0.6;
+            if (score > bestScore) { bestScore = score; best = { cx: xx, cy: yy, r: rTry }; }
+          }
+        }
+        if (best && bestScore > 85) break;
+      }
+      if (best) {
+        var itemR = L.c[(Math.floor(w0 / 40)) % cLen];
+        accept({ ti: itemR[0], cx: best.cx, cy: best.cy, r: best.r, rot: (Math.floor(w0 / 40) * 47) % 360, kind: 'center', intrinsic: 0.9 }, fresh);
+      }
+    }
+
     if (!fresh.length) return;
 
-    // Ensure a shared <defs> block exists for extension nodes
+    // Ensure shared <defs> exists (all path geometries)
     var defsSvg = layer.querySelector('.bg-gear-defs');
-    if (!defsSvg) {
+    if (!defsSvg || !defsSvg.querySelector('defs')) {
+      if (defsSvg && defsSvg.parentNode) defsSvg.parentNode.removeChild(defsSvg);
       defsSvg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
       defsSvg.setAttribute('class', 'bg-gear-defs');
       defsSvg.setAttribute('aria-hidden', 'true');
@@ -365,26 +604,19 @@
       defsSvg.setAttribute('height', '0');
       defsSvg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
       var defsEl = doc.createElementNS('http://www.w3.org/2000/svg', 'defs');
-      for (var t = 0; t < L.d.length; t++) {
-        var pd = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
-        pd.setAttribute('id', 'gg' + t);
-        pd.setAttribute('d', L.d[t]);
-        defsEl.appendChild(pd);
-      }
       defsSvg.appendChild(defsEl);
       layer.insertBefore(defsSvg, layer.firstChild);
-    } else {
-      // Ensure missing defs are appended (extension may reference types not in initial pre-render subset)
-      var existingIds = {};
-      var eps = defsSvg.querySelectorAll('path[id]');
-      for (var e0 = 0; e0 < eps.length; e0++) existingIds[eps[e0].getAttribute('id')] = true;
-      for (var t2 = 0; t2 < L.d.length; t2++) {
-        if (existingIds['gg' + t2]) continue;
-        var pd2 = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
-        pd2.setAttribute('id', 'gg' + t2);
-        pd2.setAttribute('d', L.d[t2]);
-        defsSvg.firstChild.appendChild(pd2);
-      }
+    }
+    var defsElMain = defsSvg.querySelector('defs');
+    var existingIds = {};
+    var eps = defsElMain.querySelectorAll('path[id]');
+    for (var e0 = 0; e0 < eps.length; e0++) existingIds[eps[e0].getAttribute('id')] = true;
+    for (var t2 = 0; t2 < L.d.length; t2++) {
+      if (existingIds['gg' + t2]) continue;
+      var pd2 = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+      pd2.setAttribute('id', 'gg' + t2);
+      pd2.setAttribute('d', L.d[t2]);
+      defsElMain.appendChild(pd2);
     }
 
     var prioB = bucketRects(collectTextRects(PRIORITY_SELECTORS));
