@@ -31,8 +31,11 @@ function detectLocale() {
 
 export function getLocale() { return locale; }
 
+const BUILTIN_ZH_UI = {"copy.failed": "复制失败，请手动选择文本", "packages.allTypes": "全部类型", "packages.catalogBody": "下载量合计 crates.io 累计下载和 GitHub 稳定 Release 安装归档下载。", "packages.catalogLabel": "软件包", "packages.catalogTitle": "最近更新的扩展与集合包。", "packages.copyInstall": "复制 {name} 安装命令", "packages.selectSkill": "选择技能", "packages.viewSkillRelease": "下载技能合集", "packages.copySuccess": "安装命令已复制", "packages.discover": "发现 /", "packages.downloads": "下载量", "packages.empty": "没有匹配的软件包，试试其他关键词或筛选条件。", "packages.extension": "扩展包", "packages.eyebrow": "RPI / 扩展目录", "packages.heroBody": "为现有工作流安装扩展，也可以安装包含技能、工具和指令的 Agent 集合包。", "packages.heroTitle": "扩展、技能与桌面插件目录", "packages.installNote": "集合包安装命令适用于 rpi 0.33.0 或更新版本。", "packages.name": "名称 A-Z", "packages.recent": "最近更新", "packages.reset": "重置筛选 ↺", "packages.results": "{count} 个结果", "packages.search": "搜索软件包名称、描述或作者", "packages.searchLabel": "搜索包", "packages.sort": "排序", "packages.type": "类型", "packages.type.crate": "crate", "packages.type.tool": "工具", "packages.type.package": "集合包", "packages.verified": "已验证安装", "packages.categoryAll": "全部分类", "packages.apiMeta": "共 {count} 个已发布包", "packages.type.extension": "扩展", "packages.type.prompt": "提示词", "packages.type.provider": "Provider", "packages.type.skill": "技能包", "packages.type.plugin": "桌面插件", "packages.desktopUnavailable": "当前没有可下载的构建产物。", "packages.screenshots": "查看截图", "packages.viewScreenshots": "查看 {name} 的截图", "packages.closeScreenshots": "关闭", "packages.screenshotUnavailable": "这张截图暂时无法加载。", "packages.previousScreenshot": "上一张", "packages.nextScreenshot": "下一张", "packages.updatedAt": "数据核验于 {date} · {extensions} 个已发布扩展", "packages.downloadExplanation": "该扩展在 crates.io 的累计下载与 GitHub 稳定 Release 安装包下载之和：{count} 次", "packages.type.other": "其他", "packages.official": "官方", "packages.testing": "测试", "packages.tags": "标签", "packages.tagWorkPi": "WorkrPi", "packages.tagUniversal": "通用", "packages.dedicatedOnly": "只看专属界面", "packages.interfaceNote": "WorkrPi 是桌面和手机共用的客户端分类。每个扩展的支持端组合按实际能力单独标注，通用扩展默认包含在筛选结果中。多选时须同时满足所选条件。", "packages.officialRepository": "查看 {name} 的官方 GitHub 仓库", "packages.queryBtn": "查询", "packages.submitBtn": "我要收录", "packages.category": "分类"};
+
 export function t(key, variables = {}) {
-  const value = dictionary?.[locale]?.ui?.[key] ?? dictionary?.[FALLBACK_LOCALE]?.ui?.[key] ?? key;
+  const builtinZh = (locale !== 'en' || !hasUiKey(key)) ? BUILTIN_ZH_UI[key] : undefined;
+  const value = dictionary?.[locale]?.ui?.[key] ?? dictionary?.[FALLBACK_LOCALE]?.ui?.[key] ?? builtinZh ?? key;
   return Object.entries(variables).reduce((result, [name, replacement]) => result.replaceAll(`{${name}}`, String(replacement)), value);
 }
 
@@ -206,13 +209,20 @@ export function initI18n() {
   // For default Chinese, fetch full dictionary only after window load & idle so
   // fonts and screenshots get 100% of the network bandwidth first.
   if (!fullDictLoaded) {
-    const schedule = () => {
-      const run = () => loadFullDictionary();
-      if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 4000 });
-      else window.setTimeout(run, 1200);
-    };
-    if (document.readyState === 'complete') window.setTimeout(schedule, 1200);
-    else window.addEventListener('load', () => window.setTimeout(schedule, 1200), { once: true });
+    const isHome = document.body.classList.contains('home-page') || Boolean(document.querySelector('.hero-stage'));
+    if (isHome) {
+      // Homepage already renders all copy from embedded dictionary: defer full JSON until idle so hero images get bandwidth.
+      const schedule = () => {
+        const run = () => loadFullDictionary();
+        if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 2000 });
+        else window.setTimeout(run, 800);
+      };
+      if (document.readyState === 'complete') window.setTimeout(schedule, 600);
+      else window.addEventListener('load', () => window.setTimeout(schedule, 600), { once: true });
+    } else {
+      // Subpages (packages, submit, etc.) rely on full dictionary for JS-rendered UI strings: start immediately.
+      loadFullDictionary();
+    }
   }
   return Promise.resolve(locale);
 }

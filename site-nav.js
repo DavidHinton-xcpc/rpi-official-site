@@ -42,3 +42,47 @@
     if (!event.matches) setOpen(false);
   });
 })();
+
+/* Drafting mesh ornaments placed strictly inside verified empty top/bottom whitespace (never touches text). */
+(function () {
+  function isDesktop() { return window.innerWidth >= 1241; }
+  function decorate() {
+    document.querySelectorAll('.draft-bottom-ornament, .draft-top-ornament').forEach((n) => n.remove());
+    if (!isDesktop()) return;
+    document.querySelectorAll('main > section').forEach((sec) => {
+      if (sec.classList.contains('hero') || sec.classList.contains('signal-strip')) return;
+      const sr = sec.getBoundingClientRect();
+      let minTop = sr.height, maxBottom = 0;
+      sec.querySelectorAll('*').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        if (r.width < 2 || r.height < 2 || cs.visibility === 'hidden' || cs.display === 'none') return;
+        minTop = Math.min(minTop, r.top - sr.top);
+        maxBottom = Math.max(maxBottom, r.bottom - sr.top);
+      });
+      if (!sec.style.position) sec.style.position = 'relative';
+      // Top ornament occupies y = 6..60px: require all content to start at >= 74px from section top
+      if (minTop >= 74) {
+        const topOrn = document.createElement('div');
+        topOrn.className = 'draft-top-ornament';
+        topOrn.setAttribute('aria-hidden', 'true');
+        sec.appendChild(topOrn);
+      }
+      // Bottom ornament occupies bottom 4..56px: require last content to end >= 68px before section bottom
+      if (sr.height - maxBottom >= 68) {
+        const botOrn = document.createElement('div');
+        botOrn.className = 'draft-bottom-ornament';
+        botOrn.setAttribute('aria-hidden', 'true');
+        sec.appendChild(botOrn);
+      }
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', decorate, { once: true });
+  } else {
+    decorate();
+  }
+  window.addEventListener('load', () => setTimeout(decorate, 300), { once: true });
+  let rT;
+  window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(decorate, 200); });
+})();

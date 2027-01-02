@@ -1,4 +1,4 @@
-import { initI18n } from './i18n.js?v=zed-eng-r15';
+import { initI18n } from './i18n.js?v=zed-eng-r19';
 
 const $ = (selector, scope = document) => scope.querySelector(selector);
 

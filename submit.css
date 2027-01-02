@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Submit page — calm spacing, crisp dark-on-light contrast, warm orange accents
+   Submit page — calm spacing, crisp dark-on-light contrast, strict monochrome palette
    Loaded after styles.css; scoped to body.submit-page with !important
    ========================================================================== */
 
@@ -558,4 +558,202 @@ body.submit-page .submission-guide .command-box code {
     word-break: break-all !important;
     font-size: 12.5px !important;
   }
+}
+
+
+/* === Strict Black & White override (color only nowhere on submit page) === */
+body.submit-page .packages-hero .eyebrow,
+body.submit-page .packages-hero h1 em,
+body.submit-page .packages-hero h1,
+body.submit-page .submit-jump-text code,
+body.submit-page .agent-prompt-card a,
+body.submit-page .submission-guide h2 em,
+body.submit-page .submission-guide h3,
+body.submit-page .submission-guide a,
+body.submit-page .submit-step-num,
+body.submit-page .step-index,
+body.submit-page .command-label {
+  color: #141413 !important;
+}
+body.submit-page .packages-hero .eyebrow::before {
+  background: #141413 !important;
+  border-color: #141413 !important;
+}
+body.submit-page .submit-jump-card > a {
+  background: #ffffff !important;
+  border-color: #dedcd8 !important;
+}
+body.submit-page .submit-jump-card > a:hover {
+  border-color: #141413 !important;
+  background: #faf9f7 !important;
+}
+body.submit-page .submit-jump-text code {
+  background: #f2f1ef !important;
+  border: 1px solid #e2e0dc;
+}
+body.submit-page .submit-jump-arrow {
+  background: #f2f1ef !important;
+  color: #141413 !important;
+}
+body.submit-page .submit-jump-card > a:hover .submit-jump-arrow {
+  background: #141413 !important;
+  color: #ffffff !important;
+}
+
+body.submit-page .submit-card,
+body.submit-page .agent-prompt-card.submit-card,
+body.submit-page .submission-guide .submit-card {
+  background: #ffffff !important;
+  border: 1px solid #dedcd8 !important;
+  border-top: 1px solid #dedcd8 !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+body.submit-page .submit-card:hover {
+  border-color: #b9b6af !important;
+}
+
+body.submit-page .agent-prompt-card .agent-prompt {
+  background: #f7f6f4 !important;
+  color: #141413 !important;
+  border-left: 3px solid #141413 !important;
+}
+body.submit-page .agent-prompt-card .agent-prompt code {
+  background: #eae9e6 !important;
+  color: #141413 !important;
+}
+body.submit-page .agent-prompt-actions .button,
+body.submit-page .submit-card .button {
+  background: #141413 !important;
+  color: #ffffff !important;
+  border-color: #141413 !important;
+}
+body.submit-page .agent-prompt-actions .button:hover,
+body.submit-page .submit-card .button:hover {
+  background: #2b2a28 !important;
+  border-color: #2b2a28 !important;
+}
+body.submit-page .agent-prompt-actions .button-ghost,
+body.submit-page .submit-card .button-ghost {
+  background: #ffffff !important;
+  color: #141413 !important;
+  border-color: #cfcdc7 !important;
+}
+body.submit-page .agent-prompt-actions .button-ghost:hover,
+body.submit-page .submit-card .button-ghost:hover {
+  background: #f5f4f2 !important;
+  border-color: #141413 !important;
+}
+
+body.submit-page .submit-step,
+body.submit-page .submission-guide article,
+body.submit-page .step-card {
+  background: #ffffff !important;
+  border: 1px solid #dedcd8 !important;
+  border-top: 1px solid #dedcd8 !important;
+  color: #141413 !important;
+}
+body.submit-page .submission-guide p,
+body.submit-page .submission-guide li {
+  color: #3a3936 !important;
+}
+body.submit-page .submission-guide code,
+body.submit-page pre code {
+  color: #141413 !important;
+}
+body.submit-page .submission-guide code:not(pre code) {
+  background: #f2f1ef !important;
+  border: 1px solid #e2e0dc !important;
+  color: #141413 !important;
+}
+body.submit-page pre,
+body.submit-page .command-block {
+  background: #f7f6f4 !important;
+  border: 1px solid #dedcd8 !important;
+  color: #141413 !important;
+}
+body.submit-page .command-block::before,
+body.submit-page pre::before {
+  color: #141413 !important;
+}
+body.submit-page .copy-btn,
+body.submit-page [data-copy] {
+  background: #ffffff !important;
+  color: #141413 !important;
+  border-color: #d8d6d1 !important;
+}
+body.submit-page .copy-btn:hover,
+body.submit-page [data-copy]:hover {
+  background: #141413 !important;
+  color: #ffffff !important;
+  border-color: #141413 !important;
+}
+body.submit-page .submit-divider,
+body.submit-page hr {
+  background: #dedcd8 !important;
+  border-color: #dedcd8 !important;
+}
+
+/* Eliminate last high-specificity colored rules on submit page */
+body.submit-page .packages-hero h1 em { color: #141413 !important; }
+body.submit-page .submission-steps li > strong { color: #141413 !important; }
+body.submit-page .submit-grid .submit-card h3,
+body.submit-page .submit-card h3 { color: #141413 !important; }
+
+/* Highest-specificity monochrome lock (beats :nth-child colored top borders & prompts) */
+body.submit-page.packages-page main .submit-grid .submit-card,
+body.submit-page.packages-page main .submit-grid a.submit-card,
+body.submit-page.packages-page main .submit-grid .submit-card:nth-child(1),
+body.submit-page.packages-page main .submit-grid .submit-card:nth-child(2),
+body.submit-page.packages-page main .submit-grid .submit-card-muted {
+  border-top: 1px solid #dedcd8 !important;
+  border-left-color: #dedcd8 !important;
+  border-right-color: #dedcd8 !important;
+  border-bottom-color: #dedcd8 !important;
+}
+body.submit-page.packages-page main .submit-grid a.submit-card:hover,
+body.submit-page.packages-page main .submit-grid .submit-card:hover {
+  border-color: #141413 !important;
+}
+body.submit-page.packages-page main .submit-card .submit-download,
+body.submit-page.packages-page main a.submit-card:hover .submit-download,
+body.submit-page.packages-page main .submission-guide .command-box .command-prompt,
+body.submit-page.packages-page main .submission-steps li::before,
+body.submit-page.packages-page main .submit-card span {
+  color: #141413 !important;
+}
+
+/* All submit-page text/borders/prompts strictly monochrome (loaded last, wins ties) */
+body.submit-page .submit-grid .submit-card:nth-child(1),
+body.submit-page .submit-grid .submit-card:nth-child(2),
+body.submit-page .submit-grid .submit-card-muted,
+body.submit-page .submit-card.submit-card-muted {
+  border-top: 1px solid #dedcd8 !important;
+  border-color: #dedcd8 !important;
+}
+body.submit-page .submit-card-muted { border-style: dashed !important; background: #faf9f7 !important; }
+body.submit-page a.submit-card:hover,
+body.submit-page .submit-card:hover {
+  border-color: #141413 !important;
+  border-top-color: #141413 !important;
+}
+body.submit-page .submit-download,
+body.submit-page a.submit-card:hover .submit-download,
+body.submit-page .submission-steps li::before,
+body.submit-page .submission-guide .command-box .command-prompt,
+body.submit-page .command-prompt {
+  color: #141413 !important;
+}
+body.submit-page .submission-guide .command-box code {
+  color: #141413 !important;
+}
+body.submit-page .submission-steps li code {
+  background: #f2f1ef !important;
+  color: #141413 !important;
+  border: 1px solid #e2e0dc;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+body.submit-page a:not(.button):not(.button-ghost):not(.submit-card) {
+  color: #141413 !important;
 }
