@@ -332,3 +332,25 @@ body.packages-page .package-type,
 .package-type {
   text-transform: none !important;
 }
+
+/* r36: Recent card layout fix — keep type badge, description, and version cleanly separated */
+body.packages-page .recent-package .package-type,
+body.packages-page .recent-package > .package-type {
+  display: inline-block !important;
+  margin-bottom: 8px !important;
+  text-transform: none !important;
+}
+body.packages-page .recent-package .recent-desc,
+body.packages-page .recent-package span.recent-desc {
+  display: block !important;
+  margin-bottom: 8px !important;
+  line-height: 1.55 !important;
+}
+body.packages-page .recent-package .recent-age,
+body.packages-page .recent-package small.recent-age {
+  display: block !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  color: #6b6963 !important;
+}
+body.packages-page .recent-package .package-tags { margin-top: 4px; margin-bottom: 4px; }

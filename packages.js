@@ -323,7 +323,8 @@ function renderRecent() {
       const close = item.type === 'plugin' || repository ? '</a>' : '</div>';
       const text = localized(item);
       const displayName = packageDisplayName(item, text);
-      return `${brand}${tagBadges(item)}<strong>${esc(displayName)}</strong><span>${esc(text.description)}</span><small>${esc(item.ageLabel ?? '')}</small>${close}`;
+      const typeBadge = `<span class="package-type type-${esc(typeOf(item))}">${esc(t(`packages.type.${typeOf(item)}`))}</span>`;
+      return `${brand}${typeBadge}${tagBadges(item)}<strong>${esc(displayName)}</strong><span class="recent-desc">${esc(text.description)}</span><small class="recent-age">${esc(item.ageLabel ?? '')}</small>${close}`;
     })
     .join('');
 }
